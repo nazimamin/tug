@@ -712,6 +712,22 @@ async fn long_lived_token_remote_and_interactive_menu_follow_contract() {
     let sent: NewSignIn = fake.sent().bodies::<NewSignIn>(START).remove(0);
     assert_eq!(sent.method, SignInMethod::Paste);
 
+    // 3b. In a remote session with the server offline, `tug login` reports the
+    // offline error alone without printing the remote-session hint first.
+    let (mut offline, _out) = world_with(openers());
+    offline.set("TUG_REMOTE", "1");
+    let ran = offline.run(&["login"]).await;
+    assert_eq!(ran.exit, Exit::NOT_RUNNING, "{ran:?}");
+    assert!(
+        !ran.both.contains("This looks like a remote session"),
+        "{}",
+        ran.both
+    );
+    assert_eq!(
+        ran.both,
+        "tug: the server is not running.\nStart it with: tug serve\n"
+    );
+
     // 4. Interactive TTY menu: choosing `4` prompts for a name and starts LongLived.
     let (world, out) = world_with(openers());
     let fake = world.serve(

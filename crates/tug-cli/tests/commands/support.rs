@@ -146,6 +146,9 @@ impl World {
             ("HOME", home.to_str().unwrap().to_owned()),
             ("TUG_STATE_DIR", state.to_str().unwrap().to_owned()),
             ("TUG_CONFIG", config.to_str().unwrap().to_owned()),
+            // Treat synthetic test worlds as a local desktop session on Linux
+            // too; remote-session tests override via `TUG_REMOTE=1` or `SSH_*`.
+            ("DISPLAY", ":0".to_owned()),
         ]
         .into_iter()
         .map(|(name, value)| (name.to_owned(), value))

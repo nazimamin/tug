@@ -13,9 +13,14 @@
 
 use std::time::Duration;
 
+use tokio::sync::Semaphore;
 use tug_tests::plan::Plan;
 use tug_tests::tug::{Mode, play_plan_in};
 use tug_tests::{Fixture, PartRecord, Protocol, Row, part_differences, runs};
+
+/// Limits concurrent real-time scripted runs so parallel debug-mode startups
+/// do not contend past tight `NoLaterThan` script deadlines.
+static CONCURRENCY: Semaphore = Semaphore::const_new(2);
 
 /// Plays `plan` through Tug in base-URL mode and prints each part's table.
 async fn play(plan: &Plan) -> Vec<PartRecord> {
@@ -25,6 +30,7 @@ async fn play(plan: &Plan) -> Vec<PartRecord> {
 /// Plays `plan` through Tug with every request sent in `mode`, and prints
 /// each part's table.
 async fn play_in(plan: &Plan, mode: Mode) -> Vec<PartRecord> {
+    let _permit = CONCURRENCY.acquire().await.unwrap();
     let parts = play_plan_in(plan, mode).await.unwrap();
     for part in &parts {
         println!(

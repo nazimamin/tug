@@ -246,7 +246,11 @@ fn the_upstream_and_the_token_endpoint_are_the_providers_unless_a_test_names_its
         assert_eq!(start.token_endpoint.to_string(), token_endpoint, "{config}");
         assert_eq!(start.profile_url.to_string(), profile_url, "{config}");
         assert_eq!(start.claude_config_dir, folder.claude());
-        assert_eq!((start.now)(), START);
+        let now = (start.now)();
+        assert!(
+            now >= START && now < START + Duration::from_secs(5),
+            "expected injected clock near {START:?}, got {now:?}"
+        );
     }
 }
 

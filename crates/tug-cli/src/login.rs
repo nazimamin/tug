@@ -182,9 +182,6 @@ async fn run_oauth(
     .await?;
     let remote = !long_lived && !args.token && crate::osc::is_remote_session(context);
     let paste_only = long_lived || args.token || remote;
-    if remote && !args.json {
-        say_remote_hint(codex, context);
-    }
     // Taken before the start, so that a signal from then on cancels the
     // sign-in on the server instead of leaving it to time out there.
     let signals = Signals::take().map_err(Failure::Signals)?;
@@ -197,6 +194,9 @@ async fn run_oauth(
         routing: wire_routing,
     };
     let started = start(&client, &new, command).await?;
+    if remote && !args.json {
+        say_remote_hint(codex, context);
+    }
     let opener = show_link(
         &started,
         codex,

@@ -155,7 +155,9 @@ fn login(folder: &Folder, args: &[&str]) -> Command {
     let mut command = folder.tug_command(&[&["login"][..], args].concat());
     command
         .env("PATH", stand_ins())
-        .env("TUG_TEST_OPENED", folder.path("opened"));
+        .env("TUG_TEST_OPENED", folder.path("opened"))
+        // Keep browser-login tests in desktop mode on headless Linux CI.
+        .env("DISPLAY", ":0");
     command
 }
 
