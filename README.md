@@ -17,7 +17,7 @@ Download a prebuilt binary for macOS (Apple silicon) or Linux (`x86_64` / `arm64
 Or build from source (requires Rust via [rustup](https://rustup.rs) and a C compiler for jemalloc):
 
 ```sh
-cargo install --git https://github.com/nazimamin/tug tug
+cargo install --locked --git https://github.com/nazimamin/tug tug
 ```
 
 You also need Claude Code (`claude`) or Codex CLI (`codex`) on your `PATH`.
@@ -43,10 +43,10 @@ tug tui
 ## What Tug does
 
 - Multi-provider account pool: Claude OAuth subscriptions, long-lived Claude tokens, direct Anthropic API keys, Codex OAuth subscriptions, and custom OpenAI/Anthropic-compatible upstreams.
-- Native Codex WebSocket pooling: keeps Codex CLI on its persistent Responses WebSocket transport by default with warm connection reuse, live in-band quota tracking, mid-turn interrupts, transparent failover, and lossless mid-conversation account switching.
+- Native Codex WebSocket pooling: keeps Codex CLI on its persistent Responses WebSocket transport by default with warm connection reuse, live in-band quota tracking, mid-turn interrupts, transparent failover, lossless mid-conversation account switching, and standard HTTP SSE fallback.
 - Quota and rate-limit routing: 5-hour and weekly quota windows (including model-family buckets), Anthropic per-minute RPM/TPM/ITPM/OTPM headers, prepaid credit balances, and pay-as-you-go spend. Runs periodic zero-spend quota probes, forecasts burn rates, paces failover storms, and supports multi-session distribution (`off`, `even`, `adaptive`, `load`).
 - Session control and rules: pin sessions to accounts (`tug pin`), reserve accounts or model families (`tug reserve`), hold models (`tug hold-model`), restrict accounts to chosen models (`tug accounts models`), configure standing rules (`tug rules`), and inspect routing decisions (`tug why`, `tug sessions timeline`).
-- Surfaces over one versioned Unix-socket control API (`schemas/openapi.json`): CLI (`tug status`, `tug quota`, `tug accounts`, `tug sessions`, `tug usage`, `tug statusline`, `tug doctor`, `tug api`, `tug callback`, `tug skill`), interactive terminal dashboard (`tug tui`), opt-in TCP control API and static web dashboard (`tug serve --control`, `tug dashboard`), and a stdio MCP server (`tug mcp`).
+- Surfaces over one versioned Unix-socket control API (`schemas/openapi.json`): CLI (`tug status`, `tug quota`, `tug accounts`, `tug sessions`, `tug usage`, `tug statusline`, `tug doctor`, `tug api`, `tug callback`, `tug hook`, `tug skill`), interactive terminal dashboard (`tug tui`), opt-in TCP control API and static web dashboard (`tug serve --control`, `tug dashboard`), and a stdio MCP server (`tug mcp`).
 - Operations: per-account egress proxies (`tug accounts routing`), cross-machine OAuth token sync (`tug callback`), graceful drain (`tug drain` / `tug undrain`), redacted per-request logs (`--log-to`), remote client keys with weekly USD caps, shell aliases (`tug alias`), login services (`tug service`), and a multi-stage `Dockerfile`.
 
 ## Performance
@@ -86,7 +86,7 @@ cargo xtask openapi         # regenerate schemas/openapi.json from the API route
 cargo xtask schema          # regenerate schemas/config.schema.json from config types
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the crate layout, [CONTEXT.md](CONTEXT.md) for domain terms, [STANDARDS.md](STANDARDS.md) for engineering standards, and [AGENTS.md](AGENTS.md) for contributor guidelines.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the crate layout, [CONTEXT.md](CONTEXT.md) for domain terms, [STANDARDS.md](STANDARDS.md) for engineering standards, [REVIEW.md](REVIEW.md) for review checks, [AGENTS.md](AGENTS.md) for contributor guidelines, [CHANGELOG.md](CHANGELOG.md) for release notes, and [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
 ## Scope
 

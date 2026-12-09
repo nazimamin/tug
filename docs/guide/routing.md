@@ -65,7 +65,9 @@ A single percent from 1 to 100 sets one threshold for every window, and tenths a
 | `unified5h` | The 5-hour window |
 | `unified7d` | The shared weekly window, for every model but Fable and Sonnet |
 | `unified7d_fable` | Fable's own weekly bucket, and the shared weekly window for Fable |
-| `unified7d_sonnet` | The shared weekly window for Sonnet. Replies carry no reading of Sonnet's own bucket |
+| `unified7d_sonnet` | Sonnet's own weekly bucket (read by quota probes), and the shared weekly window for Sonnet |
+| `tokens` | Per-minute token rate-limit utilization on Anthropic API-key accounts (including split ITPM and OTPM) |
+| `requests` | Per-minute request rate-limit utilization on Anthropic API-key accounts |
 
 `tug threshold` changes the config file. In the file the same settings look like this:
 
@@ -221,7 +223,7 @@ Two optional rules work inside the band:
 
 ## Compacting before switching
 
-Switching a long Claude Code conversation to another account drops its upstream prompt cache and forces the new account to re-read the full context. When `pool.compact_before_switch` is enabled and a request body exceeds `min_body_bytes` while the current account sits within `margin` of its switch threshold (or hard cap), Tug can return a synthetic context-limit reply once per `cooldown_seconds` so Claude Code compacts the conversation before moving accounts.
+Switching a long Claude Code conversation to another account drops its upstream prompt cache and forces the new account to re-read the full context. When `pool.compact_before_switch` is enabled and an unpinned request body is at least `min_body_bytes` while the current account sits within `margin` of its `switch_threshold`, Tug can return a synthetic context-limit reply once per `cooldown_seconds` so Claude Code compacts the conversation before moving accounts.
 
 ```toml
 [pool.compact_before_switch]
@@ -238,7 +240,7 @@ Every setting in `~/.config/tug/config.toml` has a built-in default, and unknown
 | Table | What it configures |
 | --- | --- |
 | `[pool]` | Switch thresholds, hold time and `max_held`, reset and rollover preferences, advisor eligibility, `compact_before_switch`, session distribution (`off`, `even`, `adaptive`, `load`), `[pool.adaptive_distribution]`, `[pool.expiry_routing]`, `[pool.storm_ramp]`, `[pool.session_advice]`, probes, keep-warm schedules, automatic reset redemption, and SQLite retention days |
-| `[proxy]` | Bind host and port, client mode (`mitm` or `base-url`), `terminal_only`, `http1_only`, `max_body_bytes`, `drain_timeout_seconds`, upstream timeouts and socket limits, `event_logging`, header/cookie forwarding, session titles, `upstream_proxy` / `no_proxy`, per-request logging (`log_*`), remote `api_key`, `[[proxy.client_keys]]`, `[[proxy.usage_dimensions]]`, and `cliproxy_api` |
+| `[proxy]` | Bind host and port, client mode (`mitm` or `base-url`), global custom `upstream` and `message_threads`, `terminal_only`, `http1_only`, `max_body_bytes`, `drain_timeout_seconds`, upstream timeouts and socket limits, `event_logging`, header/cookie forwarding, `synthesize_quota_headers` / `pool_quota_headers`, session titles, `upstream_proxy` / `no_proxy`, per-request logging (`log_*`), `trust_loopback`, remote `api_key`, `[[proxy.client_keys]]`, `[[proxy.usage_dimensions]]`, and `cliproxy_api` |
 | `[control]` | Optional TCP control listener (`enabled`, `host`, `port`) serving `/v1/*` and the web dashboard |
 | `[sx]` | Optional `sx.org` residential proxy fallback (`api_key`, `mode`: `off`, `429`, or `always`) |
 | `[display]` | Dashboard account sort order (`arranged`, `session-reset`, `weekly-reset`, `sonnet-reset`, `fable-reset`) and bar compatibility flags |
@@ -377,12 +379,13 @@ The server saves its state as it runs, and a restart, or a start after a crash, 
 - The active Claude fleet reset hold and persisted Stop-hook once-only notice state.
 - Each provider's current account, including any manual `tug switch` choice.
 - Open `tug claude` and `tug codex` launches, so running sessions keep their working directories.
+- Persisted routing history and analytics in `state.db`: decision timelines (`tug sessions timeline`, 14 days by default), token and spend ledgers (`tug usage`, 90 days), burn-rate and quota series (`tug quota --forecast`), client key spend, and API credit ledgers.
 
 A change a command reported as done is on disk before the command hears so. After a crash, at most about the last second of quota readings, and of the moves the pool made on its own, is missing.
 
 These start fresh:
 
-- The session list. A session appears again with its next request, and its token counts start at zero.
+- The live `tug sessions` list. A session appears again with its next request, and its live session token counters start at zero (persisted history in `tug usage` and `tug sessions timeline` is kept).
 - Cached banked reset grant IDs. Run `tug resets read <account>` again after a restart before redeeming manually.
 - Where each session's conversations were placed (unless `pool.persist_session_affinity = true`), and where a family such as Fable was sent around the current account.
 

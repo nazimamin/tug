@@ -18,9 +18,9 @@ Check only the sections below whose paths appear in the diff.
 
 - Verify host and IP parsing handles non-canonical IPv4 spellings (decimal, octal, hex, shortened forms, trailing dots) and IPv4-mapped or IPv4-compatible IPv6 addresses without falling through to `Host::Name`.
 - Verify every resolved IP address is checked against `policy` before dialing, and dialing uses only the checked socket addresses.
-- Verify browser-origin and local-`Host` guards still run on unauthenticated base-URL requests.
+- Verify browser-origin and local-`Host` guards still run on unauthenticated base-URL HTTP requests (`guard::check_browser`) and WebSocket upgrades (`guard::check_ws_browser`).
 - Verify request bodies stay bounded by `max_body_bytes` and drain or close cleanly on early refusals so HTTP/1.1 connections do not desynchronize.
-- Verify hop-by-hop headers are stripped and client-visible wire behavior stays covered by `tests/tests/anti_detection.rs`.
+- Verify hop-by-hop headers are stripped and client-visible wire behavior stays covered by `tests/tests/anti_detection.rs` and `tests/tests/codex_ws.rs`.
 
 ### Providers and secret redaction (`crates/tug-providers/`, `crates/tug-core/`, `crates/tug-api/`, `crates/tug-cli/`, `crates/tug-proxy/`)
 

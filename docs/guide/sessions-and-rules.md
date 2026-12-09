@@ -2,7 +2,7 @@
 
 By default, Claude Code and Codex sessions share each provider's current account. Tug's rule system lets you pin a session to specific accounts, reserve an account or model family for a session or profile, hold a session on chosen models, cordon an account while existing work drains, and inspect why any request landed where it did.
 
-Every pin, reservation, model hold, launch override, profile, and standing route uses the same rule model. Rules are saved in `state.db` and survive `tug serve` restarts. When several rules match a request, the more specific scope wins: session rules come before launch rules, launch rules come before profiles, and profiles come before standing rules from `config.toml`.
+Every pin, reservation, model hold, launch override, profile, and standing route uses the same rule model. Dynamic rules (pins, reservations, model holds, and launch overrides) are saved in `state.db` and survive `tug serve` restarts, while profiles (`[profiles.<name>]`) and standing rules (`[[rules]]`) live in `config.toml`. When several rules match a request, the more specific scope wins: session rules come before launch rules, launch rules come before profiles, and profiles come before standing rules from `config.toml`.
 
 ## Selecting a session
 
@@ -31,7 +31,7 @@ Pass `--for <duration>` (for example `30m`, `2h`, or `1d`) to expire a pin on a 
 
 ## Reserving accounts and models
 
-A reservation keeps an account, or selected models on that account, for one session, launch, or named profile. Other sessions are excluded from the reserved scope and receive an immediate 429 naming the holder and the clearing command. Pass `--overflow` to let other sessions use the reserved account only when no other account can serve, moving them off again once another account recovers.
+A reservation keeps an account, or selected models on that account, for one session, launch, or named profile. Other sessions are excluded from the reserved scope, routing to other eligible accounts or receiving an immediate 429 naming the holder and the clearing command when no unreserved account can serve. Pass `--overflow` to let other sessions use the reserved account only when no other account can serve, moving them off again once another account recovers.
 
 Non-permanent reservations end when their session or launch exits, or after 2 idle hours (`pool.reservation_idle_seconds`). Pass `--permanent` to keep a reservation across exits, idle windows, and server restarts until you clear it.
 
@@ -68,20 +68,21 @@ Held session 3f2a1b9c-0000-4000-8000-000000000001 to *fable* (rule r-103).
 
 ## Launch flags, `TC_ACCT`, and `tug env`
 
-You can attach a profile or rule at startup with `tug claude` flags placed before `--`:
+You can attach a profile or rule at startup with `tug claude` or `tug codex` flags placed before `--`:
 
 ```console
 $ tug claude --profile main -- --model claude-opus-5-5
 $ tug claude --account work --hold-model fable -- --model claude-opus-5-5
 $ tug claude --reserve work --reserve-model fable --overflow -- --model claude-opus-5-5
+$ tug codex --profile main
 $ tug env --account work
 ```
 
-`tug claude` and `tug env` also read `TC_ACCT` when `--account` and `--prefer` are not passed, turn it into a hard launch rule on a registered launch token, and unset `TC_ACCT` for the child process or shell. A later `tug pin` on the running session overrides its launch rule without restarting Claude Code.
+`tug claude`, `tug codex`, and `tug env` also read `TC_ACCT` when `--account` and `--prefer` are not passed, turn it into a hard launch rule on a registered launch token, and unset `TC_ACCT` for the child process or shell. A later `tug pin` on the running session overrides its launch rule without restarting the agent.
 
 ## Standing rules and profiles in `config.toml`
 
-Standing rules (`[[rules]]`) and named profiles (`[profiles.<name>]`) live in `~/.config/tug/config.toml`. Standing rules can route matching models to chosen accounts, override the weekly quota bucket, or block models across the whole pool. Profiles bundle account choices, model holds, and optional reservations for `tug claude --profile <name>`.
+Standing rules (`[[rules]]`) and named profiles (`[profiles.<name>]`) live in `~/.config/tug/config.toml`. Standing rules can route matching models to chosen accounts, override the weekly quota bucket, or block models across the whole pool. Profiles bundle account choices, model holds, and optional reservations for `tug claude --profile <name>`, `tug codex --profile <name>`, and `tug env --profile <name>`.
 
 ```toml
 [pool]

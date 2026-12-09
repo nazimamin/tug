@@ -44,7 +44,7 @@ The header summarizes the current account (adding `(chosen with tug switch)` whe
 
 Accounts follow in priority order, with `>` marking the current account. Each bar spans 18 cells; `?` cells and `-` indicate an unknown reading. Rows such as `Plan`, `Fable`, `Models`, `Sessions` (up to five titles), `Login` (adding `run: tug login` during the final 5 days before refresh expiry), and `Blocked` appear only when relevant.
 
-Pass `--color always` or `--color never` to override automatic TTY coloring (which also respects `NO_COLOR`), or `--json` to print the raw `server`, `accounts`, and `sessions` control API responses.
+Pass `--color always` or `--color never` to override automatic TTY coloring (which also respects `NO_COLOR`), or `--json` to print the raw `server`, `accounts`, `sessions`, `rules`, `reservations`, and 7-day `usage` control API responses.
 
 ### When something needs attention
 
@@ -216,10 +216,10 @@ $ tug sessions --account work
 
 Each session is a block, newest first. It starts with the first eight characters of the session's ID and its title, which Tug reads from Claude Code's transcript, or `(no title)`.
 
-- `Folder` is the working directory recorded by `tug claude` or `tug codex`. A session started through `tug env` has no launch record and omits this line.
+- `Folder` is the working directory recorded by `tug claude`, `tug codex`, or `tug env` when given `--account`, `--prefer`, `--profile`, or `TC_ACCT`. A session started through bare `tug env` has no launch record and omits this line.
 - `Seen` says `active`, or how long ago the last request came. Then how many requests are open now, how many there were in all, and how many conversations: the main task and each subagent count as one each.
 - `Models` has a line for each model the session used: the account it is on, and its tokens in, out, read from the cache and written to it. Opus and Haiku count in the shared weekly window, so they are on the same account. Fable has a bucket of its own and can be on another.
-- `Last` puts the last decision for the session in words. `served on <account>` says how the account was chosen: `the current account`, `the pool moved to it`, `around the current account` for a family sent elsewhere, `the recheck`, `a detour for one request`, `the same account again`, or `the usage-credits recheck`. A held request reads `waiting` and how long is left, or `waited until` and how long ago once the wait is over. `refused:` gives the pool's answer. Parentheses then name the accounts passed over, each with its reason. After a decision that served, they name only the accounts the pool would have preferred and could not use.
+- `Last` puts the last decision for the session in words. `served on <account>` states how the account was chosen, such as `the current account`, `the pool moved to it`, `around the current account`, `a rule pin`, `its own reservation`, `an overflow reservation`, `distributed to this account`, `reclaimed to a sooner-expiring account`, `moved off a rolled-over account`, `kept on a cordoned account`, `draining its pinned account`, `extra-usage fallback`, `round-robin for an untagged request`, `the recheck`, `a detour for one request`, `the same account again`, or `the usage-credits recheck`. A held request reads `waiting` and how long is left, or `waited until` and how long ago once the wait is over. `refused:` gives the pool's answer. Parentheses then name the accounts passed over, each with its reason. After a decision that served, they name only the accounts the pool would have preferred and could not use.
 
 On the `Models` and `Last` lines, an account the pool no longer has reads `an account since removed`.
 
@@ -241,10 +241,12 @@ The 429 ends when an account can serve again: at the reset that `retry-after` na
 
 Tug writes a few other answers itself:
 
-- A 503 with a time to retry, when the token of every account it tried had expired and could not be renewed.
-- A 402, when every account is in its billing cooldown.
-- A 502, when every enabled account refused this same request.
-- A 503 with `Retry-After`, when `pool.max_held` requests are held already.
+- A 503 with `Retry-After: 5` while the server is draining, `Retry-After: 1` when the upstream queue is full, or a retry delay when `pool.max_held` requests are held or every tried account's expired token could not be renewed.
+- A 429 (`x-should-retry: false`) when a reservation or rule blocks every eligible account.
+- A 400 when a model hold, allowlist, provider mismatch, `compact_before_switch` trigger, or disabled custom-upstream `message_threads` refuses the request.
+- A 404 when a hard-pinned account was removed.
+- A 402 when every account is in its billing cooldown.
+- A 502 when every enabled account refused this same request.
 
 ## What this page leaves out
 

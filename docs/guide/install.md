@@ -16,7 +16,7 @@ This page takes you from the source code to a first session: you build `tug`, wr
 
 Prebuilt binaries for macOS (Apple silicon) and Linux (`x86_64` and `arm64`) are published on [GitHub Releases](https://github.com/nazimamin/tug/releases). Download the tarball for your platform, verify it against `SHA256SUMS.txt`, and place `tug` on your `PATH`.
 
-To install from source directly from GitHub, run `cargo install --git https://github.com/nazimamin/tug tug`. From a local clone of the repository:
+To install from source directly from GitHub, run `cargo install --locked --git https://github.com/nazimamin/tug tug`. From a local clone of the repository:
 
 ```console
 $ cargo install --path crates/tug
@@ -61,7 +61,7 @@ port = 3457
 switch_threshold = 0.95
 ```
 
-Save it as `~/.config/tug/config.toml`. The server checks the whole file each time it reads it. A key it does not know is an error that names the nearest key it knows, and a value out of range is an error that says what the key may hold. [Routing](routing.md) lists every key.
+Save it as `~/.config/tug/config.toml`. The server checks the whole file each time it reads it. A key it does not know is an error that names the nearest key it knows, and a value out of range is an error that says what the key may hold. [Routing](routing.md) summarizes the sections, and `tug config schema` prints the full JSON Schema.
 
 ## Start the server
 
@@ -87,7 +87,7 @@ With no account yet, the screen ends with `No accounts. Add one with: tug login`
 $ tug login
 ```
 
-The sign-in runs in the server, so the server must be running. `tug login` opens your browser at the provider's sign-in page, and prints a link that works from any device:
+The sign-in runs in the server, so the server must be running. On an interactive terminal with no mode flags, `tug login` first shows a four-option menu (defaulting to choice 1, Claude subscription, or pass `--oauth` to skip the menu). Choosing Claude subscription opens your browser at the provider's sign-in page, and prints a link that works from any device:
 
 ```text snapshot=login.txt
 Opening the browser to sign in.
@@ -106,7 +106,7 @@ The account is named by its email address. `tug login --name work` gives it a na
 
 ### From another machine
 
-When Tug runs on a machine you reach over SSH, `tug login` cannot open a browser where you sit. If no browser opens on the remote machine, `tug login` says so and keeps waiting. Open the printed link on your own machine, sign in, and paste the code into the `tug login` prompt on the remote one. You have two minutes from the start of the sign-in.
+When Tug runs over SSH (`SSH_CONNECTION`, `SSH_CLIENT`, or `SSH_TTY` set), on headless Linux (no `DISPLAY` or `WAYLAND_DISPLAY`), or with `TUG_REMOTE=1`, `tug login` detects the remote session automatically. It skips opening a browser and skips starting a local callback listener, prints a paste-only sign-in link, and waits five minutes for you to open that link on any device and paste the code (or the redirect URL for Codex) back at the prompt. Pass `tug login --token` to force the same five-minute copy/paste flow on a local machine.
 
 ## Start Claude Code through the pool
 
@@ -136,7 +136,7 @@ $ eval "$(tug env --no-mitm)"
 $ eval "$(tug env --codex)"
 ```
 
-`tug env` prints `export` lines for the mode you choose, and comments on standard error, so `eval` runs only the exports. After `eval "$(tug env)"`, plain `claude` started from that shell goes through the pool in MITM mode, and so does every other program started there that reads `HTTPS_PROXY`. Pass `--codex` to emit the Codex variables (`SSL_CERT_FILE` and `CODEX_CA_CERTIFICATE` pointing at the combined CA bundle in MITM mode, or `OPENAI_BASE_URL` and `CHATGPT_BASE_URL` in base-URL mode). Requests for hosts other than the provider's pass through untouched. A session started this way has no launch, so `tug sessions` shows no folder for it.
+`tug env` prints `export` lines for the mode you choose, and comments on standard error, so `eval` runs only the exports. After `eval "$(tug env)"`, plain `claude` started from that shell goes through the pool in MITM mode, and so does every other program started there that reads `HTTPS_PROXY`. Pass `--codex` to emit the Codex variables (`SSL_CERT_FILE` and `CODEX_CA_CERTIFICATE` pointing at the combined CA bundle in MITM mode, or `OPENAI_BASE_URL` and `CHATGPT_BASE_URL` in base-URL mode). Requests for hosts other than the provider's pass through untouched. Bare `tug env` creates no launch, so `tug sessions` omits a folder for those sessions. Passing `--account`, `--prefer`, `--profile`, or setting `TC_ACCT` registers a detached launch that records the working directory.
 
 `tug env` reads the proxy's address from the server. With the server down it takes the address from the config file. With `proxy.port = 0`, the system chooses the port at each start, so `tug env` can print the address only while the server runs.
 
@@ -148,7 +148,9 @@ $ tug codex -- --help
 $ tug tui
 ```
 
-`tug codex` registers a Codex launch with the server, sets `SSL_CERT_FILE`, `CODEX_CA_CERTIFICATE`, and `NODE_EXTRA_CA_CERTS` in MITM mode (or `OPENAI_BASE_URL` and `CHATGPT_BASE_URL` with `--no-mitm`), passes `--no-daemon` so `codex` stays in-process and uses Tug's proxy environment, and runs `codex`.
+`tug codex` registers a Codex launch with the server, sets `SSL_CERT_FILE`, `CODEX_CA_CERTIFICATE`, and `NODE_EXTRA_CA_CERTS` in MITM mode (or `OPENAI_BASE_URL` and `CHATGPT_BASE_URL` with `--no-mitm`), prepends `--no-daemon` (unless you pass `--help`, `--version`, `--no-daemon`, or `--remote`) so `codex` stays in-process and uses Tug's proxy environment, and runs `codex`.
+
+Tug pools Codex Responses API traffic over its native WebSocket transport by default in both MITM and base-URL modes, reusing warm upstream sockets, tracking live in-band quota events, forwarding mid-turn interrupts, and switching accounts mid-conversation without losing thread state. Standard HTTP SSE requests to Codex also remain supported as fallback.
 
 `tug tui` attaches the interactive dashboard to the running server. Inside the TUI, press `Enter` or `s` to switch traffic, `a` to add an account, `d` to disable or enable, `c` to cordon or uncordon, `p` to run a quota probe, `w` to warm idle accounts, `r` to inspect or redeem banked resets, `1`/`2`/`3` to switch the bottom feed between activity, sessions, and rules, `g` for settings, and `?` for the full key list. Both `tug serve` and `tug tui` accept `--activity-log <file>` to append sanitized activity lines (`0600`) to a file.
 
@@ -158,7 +160,7 @@ To start `tug serve` at login, wrap `claude` or `codex` with shell aliases, gene
 
 Press Ctrl-C in the terminal that runs `tug serve`, or send the process `SIGTERM`. Closing that terminal sends `SIGHUP`, which stops it too. The server stops taking new connections, gives open streams two seconds to finish, and waits for any token it is still writing to disk. A second signal cuts every connection at once, and a third ends the process where it stands.
 
-Once it has stopped, every command that needs the server prints `tug: the server is not running.` and exits with code 3. Config-editing commands (`tug threshold`, `tug accounts priority`, `tug accounts ends`, `tug accounts models`, `tug accounts routing` without `--check`, and `tug reserve --profile`) still work offline because they edit `config.toml` directly. [Routing](routing.md) lists what a restart keeps.
+Once it has stopped, every command that needs the server prints `tug: the server is not running.` and exits with code 3. Config-editing and local commands (`tug threshold`, `tug accounts priority`, `tug accounts ends`, `tug accounts models`, `tug accounts routing` without `--check`, `tug reserve --profile`, `tug unreserve --profile`, `tug distribute`, `tug probe` except `now`, `tug warmup` except `now`, `tug config`, and bare `tug env`) still work offline against `config.toml`. [Routing](routing.md) lists what a restart keeps.
 
 To restart, run `tug serve` again on the same state folder. The new process checks the config file first. If the config fails its check, the running server stays up; otherwise the new process sends `SIGTERM`, waits for the old server to release the state folder, and starts in its place.
 
@@ -240,7 +242,7 @@ $ tug mcp --scope full
 ## What this page leaves out
 
 - Adding Claude and Codex accounts, importing logins, and naming, ordering, and repairing accounts are in [Accounts](accounts.md).
-- How Tug chooses an account, and every key of the config file, are in [Routing](routing.md).
+- How Tug chooses an account and a configuration overview are in [Routing](routing.md).
 - Reading `tug status`, `tug quota`, and `tug sessions` is in [Quota](quota.md).
 - Pins, reservations, model holds, cordoning, and usage totals are in [Sessions and rules](sessions-and-rules.md).
 - Using the Claude Code extension for VS Code with Tug is in [VS Code extension](vscode.md).

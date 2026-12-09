@@ -21,11 +21,11 @@ _Avoid_: active account (ambiguous when sessions spread across several accounts)
 ## Quota and billing
 
 **Bucket**:
-One tracked quota or rate-limit dimension on an account (`unified5h`, `unified7d`, `unified7d_sonnet`, `unified7d_fable`, `tokens`, `requests`, `input_tokens`, `output_tokens`).
+One tracked quota or rate-limit dimension on an account (`unified5h`, `unified7d`, `unified7d_sonnet`, `unified7d_fable`, `tokens`, `requests`). Split Anthropic input and output per-minute token rate limits (ITPM and OTPM) are sub-dimensions checked against the `tokens` threshold.
 _Avoid_: window (a single bucket's reading and reset time).
 
 **Window**:
-One observed utilization share and reset timestamp for a bucket, read from provider response headers or a zero-spend quota probe.
+One observed utilization share and reset timestamp for a bucket, read from provider response headers, in-band Codex WebSocket quota events (`codex.rate_limits` and `codex.response.metadata`), or a zero-spend quota probe.
 
 **Credit**:
 Prepaid budget or pay-as-you-go spend tracking under `[accounts.<name>.credit]` for an API-key account, fed by Anthropic Admin Cost Reports or local ledger estimates.
@@ -37,7 +37,7 @@ One coding-agent conversation identified by its client session ID. Tracks model-
 _Avoid_: launch (the parent `tug claude` or `tug codex` process).
 
 **Launch**:
-One `tug claude` or `tug codex` process registered with the server, carrying the working directory, launch token, and any launch-scoped pin or profile.
+One `tug claude` or `tug codex` process registered with the server (or a detached launch registered by `tug env` when given `--account`, `--prefer`, `--profile`, or `TC_ACCT`), carrying the working directory, launch token, and any launch-scoped pin or profile.
 
 **Rule**:
 A persisted routing constraint in `state.db` or `config.toml` (`[[rules]]`) that narrows or prefers accounts, limits models, or overrides a bucket for matching traffic.
@@ -52,7 +52,7 @@ A rule reserving an account (or chosen models on it) for a session or profile, k
 A session-scoped rule restricting a session's main task to chosen models (`model.only`) or blocking models across every role (`model.never`).
 
 **Profile**:
-A named routing preset under `[profiles.<name>]` in `config.toml` applied by a launch (`tug claude --profile`) or shell (`tug env --profile`).
+A named routing preset under `[profiles.<name>]` in `config.toml` applied by a launch (`tug claude --profile` or `tug codex --profile`) or shell (`tug env --profile`).
 
 ## Health and failover
 

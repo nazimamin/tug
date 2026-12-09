@@ -8,20 +8,20 @@ Tug ships as one binary (`tug`) built as a Rust workspace with one-way dependenc
 
 - The proxy (`tug-proxy`) handles HTTP/1.1 base-URL traffic, pooled Codex Responses WebSockets, and HTTPS MITM `CONNECT` tunnels (HTTP/1.1 and HTTP/2) on `127.0.0.1:3457` by default. For each request or WebSocket turn, it asks the core for a `Flight`, forwards traffic to the chosen provider or custom upstream, streams responses back, and reports headers, in-band quota readings, usage, and errors to the core. The proxy listener serves no control routes.
 - The control API (`tug-api`) serves versioned JSON endpoints under `/v1` (revision 15) and a replayable server-sent events stream (`GET /v1/events`) over a `0600` Unix domain socket (`~/.local/state/tug/tug.sock`). An opt-in TCP control listener (`--control` or `[control]` in `config.toml`) can expose `/v1/*`, the static web dashboard (`apps/dashboard/`), and read-only CLIProxyAPI usage routes (`/v0/management/*`).
-- The core (`tug-core`) owns live pool state behind a lock, delegates routing decisions to pure functions in `tug-domain`, manages OAuth refresh and sign-in flows, tracks sessions and launches, runs background probes and upkeep, and publishes state changes to `tug-store` and SSE subscribers.
+- The core (`tug-core`) owns live pool state behind a lock, delegates routing decisions to pure functions in `tug-domain`, manages OAuth refresh and sign-in flows, tracks sessions and launches, runs background probes and upkeep, emits persistence saves over a channel bridged to `tug-store` by `crates/tug/src/serve.rs`, and publishes live updates to SSE subscribers.
 
-All surfaces (`tug-cli`, `tug-tui`, `tug statusline`, `tug hook stop`, `tug mcp`) talk to `tug serve` only through `tug-client` over the control API.
+CLI, TUI, statusline, hook, and MCP surfaces (`tug-cli`, `tug-tui`, `tug statusline`, `tug hook stop`, `tug mcp`) talk to `tug serve` only through `tug-client` over the control API. The embedded web dashboard talks directly to the opt-in TCP control API over HTTP and SSE.
 
 ## Workspace crates
 
 | Crate | Responsibility |
 | --- | --- |
-| `tug-domain` | Domain vocabulary and pure routing, quota, cap, burn-rate, distribution, and rule logic. Takes time as an input; no async runtime, network, or file I/O. |
+| `tug-domain` | Domain vocabulary and pure routing, quota, cap, burn-rate, distribution, and rule logic. Takes time as an input, with no async runtime, network, or file I/O. |
 | `tug-providers` | Wire formats for Anthropic, Codex, custom upstreams, billing/cost reports, OAuth sign-in, and stored credential files. Opens no network connections. |
 | `tug-config` | `config.toml` types, validation, diffing, JSON Schema generation, and comment-preserving file edits. |
-| `tug-store` | Persistent storage: SQLite state database (`state.db`, WAL mode, schema v8) and `0600` credentials file (`credentials.json`). |
+| `tug-store` | Persistent storage: SQLite state database (`state.db`, WAL mode, schema v8), `0600` credentials file (`credentials.json`), and `0600` sync session file (`callback.json`). |
 | `tug-core` | Live account pool, request routing, OAuth refresh, sessions, launches, events, background probes, `callback.net` sync, and outbound HTTP/SOCKS connectors. |
-| `tug-proxy` | Proxy listeners, local MITM CA and leaf certificates, destination and SSRF guards, browser origin checks, auth, draining, and streaming relay. |
+| `tug-proxy` | Proxy listeners, local MITM CA and leaf certificates, destination and SSRF guards, browser origin checks, auth, draining, pooled Codex WebSocket switchboard, WebSocket relay, and HTTP/SSE streaming relay. |
 | `tug-protocol` | Serializable control API request, response, and event types. Depends on no other workspace crate. |
 | `tug-api` | `axum` control API handlers, SSE event stream, static dashboard serving, and OpenAPI generation (`schemas/openapi.json`). |
 | `tug-client` | Typed HTTP client for the control API over Unix socket or TCP, including reconnecting SSE streams. |
@@ -30,16 +30,16 @@ All surfaces (`tug-cli`, `tug-tui`, `tug statusline`, `tug hook stop`, `tug mcp`
 | `tug` | Binary entry point wiring config, store, core, proxy, API, TUI, signal handling, and `jemalloc`. |
 | `tug-testkit` | In-process fake Anthropic and Codex provider servers, paused clocks, and test helpers. |
 | `tug-tests` | Cross-crate integration tests, MITM and anti-detection checks, domain replay of golden routing tables, compiled-binary smoke tests, and load benchmarks (`tests/`). |
-| `xtask` | Workspace automation: `ci`, `ci --linux`, `bench`, `openapi`, `schema`, and static dependency/wire-literal checks. |
+| `xtask` | Workspace automation: `ci`, `ci --linux`, `bench` (`--save`), `openapi`, `schema`, `tools`, and static dependency/wire-literal checks. |
 
 ## Dependency rules
 
 Dependencies flow in one direction and are enforced by `cargo xtask ci`:
 
 1. Consumer crates (`tug-cli`, `tug-tui`, `tug-client`) never depend on `tug-core`, `tug-proxy`, or `tug-store`.
-2. `tug-domain` never depends on an async runtime, network stack, or filesystem.
+2. `tug-domain` never depends on an async runtime, network stack, database, or filesystem.
 3. `tug-protocol` depends on no other workspace crate.
-4. Provider wire literals (hostnames, headers, URL paths) live only in `tug-providers` (and test suites).
+4. Provider wire literals and facts (hostnames, headers, URL paths, model IDs, plan names) live only in `tug-providers` (plus tests, fixtures, and docs).
 
 ## State on disk
 
@@ -58,5 +58,5 @@ Set `TUG_CONFIG` and `TUG_STATE_DIR` (or `XDG_CONFIG_HOME` / `XDG_STATE_HOME`) t
 
 - Both proxy and optional TCP control listeners default to `127.0.0.1`. Binding the TCP control listener to a non-loopback address is rejected unless `proxy.api_key` or `[[proxy.client_keys]]` is set.
 - Base-URL proxy endpoints and the TCP control listener reject cross-origin browser requests (`Sec-Fetch-Site`, `Origin`) and unexpected `Host` headers to block DNS rebinding.
-- Outbound traffic blocks loopback, unspecified, link-local, and cloud metadata IP ranges while allowing public and private LAN destinations. Loopback targets are allowed only when `[test] allow_loopback = true` is set with `testing = true`. Direct `tug api` calls are restricted to known provider hosts.
-- Tokens, API keys, admin keys, and raw message text stay wrapped in redacted types (`Secret`) and never appear in logs, errors, events, or JSON snapshots.
+- Pass-through `CONNECT` tunnels and plain HTTP forwarding block loopback, unspecified, link-local, and cloud metadata IP ranges while allowing public and private LAN destinations (loopback pass-through is allowed only when `[test] allow_loopback = true` is set with `testing = true`). User-configured custom upstreams (`accounts.<name>.upstream` and `proxy.upstream`) may target loopback directly. Direct `tug api` calls are restricted to known provider hosts (and configured `[test]` overrides when `testing = true`).
+- Tokens, API keys, and admin keys stay wrapped in redacted types (`Secret`, `ConfigSecret`, `AccessToken`), and raw prompt or reply text is kept out of logs, errors, events, and JSON snapshots.

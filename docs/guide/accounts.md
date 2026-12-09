@@ -2,7 +2,7 @@
 
 An account in Tug is a Claude or Codex subscription login, or an Anthropic API key. Each account has a name you choose, an ID that Tug gives it and never changes, a priority, and a state. This page shows how to add accounts, read the list, name an account in a command, change one, and repair one that is in error.
 
-Every command on this page talks to the running server, apart from `tug accounts priority`, `tug accounts ends`, `tug accounts models`, and `tug accounts routing` (without `--check`), which edit the config file themselves while the server is down.
+Every command on this page talks to the running server, apart from `tug threshold`, `tug accounts priority`, `tug accounts ends`, `tug accounts models`, and `tug accounts routing` (without `--check`), which edit the config file themselves while the server is down.
 
 ## Sign an account in
 
@@ -38,7 +38,7 @@ $ tug accounts set-key api-1
 $ tug threshold --tokens 90 --requests 85
 ```
 
-`tug login --api-key` (or `tug login --api`) adds an Anthropic API-key account to the pool. It prompts for the key on the terminal with echo turned off, or reads one line from standard input when piped. Tug stores the key in `credentials.json` with `0600` permissions, never writes it to `config.toml`, and never prints the key or any prefix of it.
+`tug login --api-key` (or `tug login --api`) adds an Anthropic API-key account to the pool. Pass `--backend <URL>` (alias `--upstream <URL>`) to point the key at a custom Anthropic-compatible gateway immediately. It prompts for the key on the terminal with echo turned off, or reads one line from standard input when piped. Tug stores the key in `credentials.json` with `0600` permissions, never writes it to `config.toml`, and never prints the key or any prefix of it.
 
 Without `--name`, Tug picks the first free `api-<n>` name. Without `--priority`, it writes priority `100` to `config.toml` before adding the account so the key acts as a last resort behind OAuth accounts:
 
@@ -90,7 +90,7 @@ refresh_minutes = 15
 
 ### Custom upstreams
 
-To point an account at an OpenAI- or Anthropic-compatible gateway, set `upstream` under `[accounts.<name>]`. You can remap requested model IDs with `model_map`, strip incompatible top-level JSON fields with `strip_request_fields`, and control whether message-thread headers are forwarded with `message_threads`:
+To point an account at an OpenAI- or Anthropic-compatible gateway, set `upstream` under `[accounts.<name>]`. You can remap requested model IDs with `model_map`, strip incompatible fields (`field`, `content.<block_type>`, or `cache_control.<subfield>`) with `strip_request_fields`, and control whether Anthropic message-thread continue payloads (`"thread": { "type": "continue" }`) are forwarded to a custom upstream with `message_threads` (`false` by default):
 
 ```toml
 [accounts.gateway]
@@ -154,7 +154,7 @@ To keep an account synchronized automatically from an external Claude Code or Co
 import_from = "~/.claude/.credentials.json"
 ```
 
-Tug reads `import_from` entries at startup, on `tug reload`, and on a two-second file watcher (with macOS Keychain fallback for the default `~/.claude/.credentials.json` path). Tug keeps newer tokens already on file, clears error states when fresher tokens arrive, and never writes back to the source file.
+Tug reads `import_from` entries at startup, on `tug reload`, and on a two-second file watcher. On macOS, when `import_from` points to the default `~/.claude/.credentials.json` path, Tug checks the macOS Keychain first (every 30 seconds, plus on startup, reload, and file change) and falls back to the file when the Keychain has no usable login. Tug keeps newer tokens already on file, clears error states when fresher tokens arrive, and never writes back to the source file.
 
 ## List the accounts
 
@@ -174,11 +174,11 @@ $ tug accounts
 Each account starts with a line of its own:
 
 - `>` marks the current account, the one that requests go to now.
-- Then the name, and in parentheses the plan (such as `Claude Max`, `Claude Pro`, `Codex plus`, `Codex pro`, `API`, or `plan unknown`) and how the account was added (`login`, `import`, or `api-key`).
+- Then the name, and in parentheses the plan (such as `Claude Max`, `Claude Pro`, `Codex plus`, `Codex pro`, or `plan unknown`) and how the account was added (`login` or `import`, with `, long-lived` for long-lived Claude tokens), or `(anthropic, api_key)` for Anthropic API-key accounts.
 - `prio` and the priority. A lower number is preferred.
-- A state, when the account is not active: `disabled`, `resting` or `error`, with ` / ` between two of them.
+- A state, when the account is not active: `disabled`, `cordoned`, `resting`, `error`, or `unidentified`, with ` / ` between several states.
 
-The lines under it give the email address when it differs from the name, the organization, and the account's ID.
+The lines under it show any relevant metadata: email address (when it differs from the name), organization, workspace (`WS`), account ID, allowed models (`Models`), custom upstream (`Up`), per-account egress proxy (`Route`), and watched import path (`Import`).
 
 ```console
 $ tug accounts -v
@@ -196,7 +196,7 @@ $ tug accounts -v
        Token: expires in 3h 12m
 ```
 
-`-v` adds when each access token expires and the provider's UUID for the account. Tug renews an access token by itself when a request finds it within five minutes of its end, so an expired token on this line is no fault. With no account, the list says `No accounts.` and `Add one with: tug login, or tug import claude-code`. `tug accounts --json` prints the server's reply as it came.
+`-v` adds auth and token details (when each access token expires, `long-lived`, or `Auth: API key`) and provider identifiers (`UUID` for Claude, `Codex` account ID for Codex). Tug renews an access token by itself when a request finds it within five minutes of its end, so an expired token on this line is no fault. With no account, the list says `No accounts.` and `Add one with: tug login, or tug import claude-code`. `tug accounts --json` prints the server's reply as it came.
 
 ## Name an account in a command
 
@@ -290,11 +290,11 @@ With no account, `tug switch` lists them:
 Switch with: tug switch <name>
 ```
 
-`>` marks the current account, and `(disabled)`, `(error)` or `(resting)` follows a name that has that state.
+`>` marks the current account, and `(disabled)`, `(cordoned)`, `(error)`, or `(resting)` follows a name that has that state.
 
 `tug switch spare` makes `spare` the current account for every session and prints `Switched to "spare".` The choice holds while `spare` can serve, so a better priority or a sooner weekly reset elsewhere does not move the pool off it. Once `spare` reaches its threshold or the provider refuses it, the pool moves on and the choice ends.
 
-When `spare` cannot take requests at the moment, the switch is still made, and a warning says why, such as `tug: warning: "spare" is disabled, so requests will not go to it until that changes.` Run inside a Claude Code session, the command adds `This moved every session.`
+When `spare` cannot take requests at the moment, the switch is still made, and a warning says why, such as `tug: warning: "spare" is disabled, so requests will not go to it until that changes.` Run inside a Claude Code or Codex session (`CLAUDE_CODE_SESSION_ID` or `CODEX_THREAD_ID` set), the command adds `This moved every session. To move this session alone, run: tug pin . <account>`.
 
 ## Repair an account in error
 

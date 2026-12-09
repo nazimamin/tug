@@ -80,7 +80,7 @@ These rules apply to all code, tests, and documentation in this repository. `car
 
 - Wrap sensitive strings in `Secret` so `Debug` prints `[redacted]`. Keep credentials write-only and never emit tokens, keys, passwords, email addresses, or prompt/reply text in logs, errors, events, snapshots, or fixtures.
 - Sanitize untrusted external display text with `Text` where it enters so ANSI/C1 control sequences and Unicode bidirectional overrides never reach a terminal, log, or JSON response.
-- Bind listeners to `127.0.0.1` by default, require authentication on non-loopback binds, and create state directories as `0700` and credential or socket files as `0600` using atomic writes.
+- Bind listeners to `127.0.0.1` by default, require authentication when binding the opt-in TCP control listener off loopback, create state directories as `0700`, write credential and config files atomically as `0600`, and set Unix control sockets to `0600`.
 - Enforce proxy and SSRF boundaries: parse non-canonical IPv4 spellings and IPv4-mapped IPv6 addresses strictly, check every resolved IP before dialing, dial only checked addresses, reject cross-origin browser and unexpected `Host` requests on local endpoints, and bound request bodies with clean draining on refusal.
 
 ## Testing and verification
@@ -99,7 +99,7 @@ These rules apply to all code, tests, and documentation in this repository. `car
 - Document public items with idiomatic Rustdoc (`missing_docs = "warn"` and `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`). Functions returning `Result` document failure conditions under `# Errors`.
 - Each crate's `src/lib.rs` doc comment states what the crate owns, what it must never do, and shows one short example. Crates do not carry separate README files.
 - Comments give reasons, invariants, or external facts. Skip docstrings that restate names or signatures on private helpers. Remove commented-out code, internal planning jargon, and task notes without a reason.
-- Update living top-level docs (`README.md`, `ARCHITECTURE.md`, `CONTEXT.md`, `STANDARDS.md`, `REVIEW.md`, `AGENTS.md`) in the same commit as code changes that affect them. Do not commit stage logs, scratch notes, or exploration files.
+- Update living top-level docs (`README.md`, `ARCHITECTURE.md`, `CONTEXT.md`, `STANDARDS.md`, `REVIEW.md`, `AGENTS.md`, `CHANGELOG.md`, `SECURITY.md`, `THIRD_PARTY_NOTICES.md`) in the same commit as code changes that affect them. Do not commit stage logs, scratch notes, or exploration files.
 - Use the domain terms from [CONTEXT.md](CONTEXT.md) across code, CLI, TUI, API, and docs. Keep prose plain and direct without em or en dashes, heavy semicolons, decorative bold labels, or filler.
 
 ## CI parity and review

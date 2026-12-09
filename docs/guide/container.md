@@ -10,22 +10,22 @@ From the root of the repository:
 docker build -t tug:local .
 ```
 
-The builder stage compiles `tug` in release mode using the Rust toolchain pinned in `rust-toolchain.toml`. The runtime stage is `debian:trixie-slim` with `ca-certificates`, `gosu`, `tini`, and the `tug` binary at `/usr/local/bin/tug`.
+The builder stage compiles `tug` in release mode on `rust:1.100-trixie` (`ARG RUST_VERSION=1.100`). The runtime stage is `debian:trixie-slim` with `ca-certificates`, `gosu`, `tini`, and the `tug` binary at `/usr/local/bin/tug`.
 
 ## Data volume and permissions
 
-Mount one persistent volume at `/data`. The image sets these defaults:
+Mount one persistent volume at `/data`. The image sets these defaults and recognizes these runtime variables:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `TUG_HOST` | `0.0.0.0` | Listen on all interfaces inside the container |
 | `TUG_CONFIG` | `/data/config.toml` | Configuration file path |
 | `TUG_STATE_DIR` | `/data/state` | State database, credentials file, local CA, and Unix socket |
-| `TUG_UID` | `1000` | User ID the entrypoint drops privileges to |
-| `TUG_GID` | `1000` | Group ID the entrypoint drops privileges to |
+| `TUG_UID` | unset | User ID the entrypoint drops privileges to (fallback `1000`) |
+| `TUG_GID` | unset | Group ID paired with `TUG_UID` (defaults to `TUG_UID`, fallback `1000`) |
 | `TUG_SPLIT_STDERR` | unset | Keep stderr separate instead of merging into stdout |
 
-When started as root, `docker-entrypoint.sh` checks `TUG_UID` and `TUG_GID` first, then the owner of `/data/config.toml`, then the owner of `/data`, falling back to UID and GID `1000` (`tug`). It adjusts ownership on `/data` and `/data/state` when possible, sets `HOME=/data`, and starts `tug` through `gosu` under `tini` so `SIGTERM` reaches `tug serve` cleanly.
+When started as root, `docker-entrypoint.sh` checks `TUG_UID` first (using `TUG_GID` if set, otherwise matching `TUG_UID`), then the owner of `/data/config.toml`, then the owner of `/data`, falling back to UID and GID `1000` (`tug`). Setting `TUG_GID` without `TUG_UID` has no effect. It adjusts ownership on `/data` and `/data/state` when possible, sets `HOME=/data`, and starts `tug` through `gosu` under `tini` so `SIGTERM` reaches `tug serve` cleanly.
 
 ## Configure remote access and graceful drain
 
@@ -81,7 +81,7 @@ docker run -d --name tug -p 127.0.0.1:3457:3457 -p 127.0.0.1:3458:3458 \
 
 ## Manage accounts and inspect health
 
-Run CLI commands inside the container through `docker exec`; they talk to `/data/state/tug.sock` directly:
+Run CLI commands inside the container through `docker exec` so they talk to `/data/state/tug.sock` directly:
 
 ```bash
 docker exec -it tug tug login --no-browser
@@ -91,7 +91,7 @@ docker exec tug tug drain
 
 The image's `HEALTHCHECK` runs `tug status --json` against the local Unix socket every 30 seconds, so container health stays green even when the TCP control listener is off.
 
-From a host outside the container, use `tug status`, `tug dashboard`, or HTTP calls against port `3458` with `Authorization: Bearer <key>`, and pass `x-api-key: <key>` (or `Proxy-Authorization: Bearer <key>` on `CONNECT`) to the proxy on port `3457`.
+From a host outside the container, call the TCP control API on port `3458` over HTTP with `Authorization: Bearer <key>` or open the web dashboard in a browser at `http://127.0.0.1:3458/` (`tug` CLI commands always connect over the local Unix socket). Pass `x-api-key: <key>` (or `Proxy-Authorization: Bearer <key>` on `CONNECT`) to the proxy on port `3457`.
 
 ```console
 $ tug serve --control 0.0.0.0:3458 --log-to /data/state/logs

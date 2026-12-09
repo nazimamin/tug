@@ -11,7 +11,7 @@ $ tug service install
 $ tug service status
 ```
 
-On macOS, this writes a LaunchAgent whose log goes to `~/Library/Logs/tug.log`. On Linux, it installs a `systemd --user` unit named `tug.service`; read its log with `journalctl --user --unit tug.service`, and run `loginctl enable-linger $USER` if you want it running with no login session open.
+On macOS, this writes a LaunchAgent whose log goes to `~/.local/state/tug/logs/service.log` (or `<state_dir>/logs/service.log` when `TUG_STATE_DIR` or `XDG_STATE_HOME` is set). On Linux, it installs a `systemd --user` unit named `tug.service`. Read its log with `journalctl --user --unit tug.service`, and run `loginctl enable-linger $USER` if you want it running with no login session open.
 
 Open the terminal dashboard against the running service at any time:
 
@@ -101,9 +101,9 @@ To let Claude Code inspect fleet quota and sessions from inside VS Code, registe
 
 ## Why MITM mode over a base URL
 
-`tug env --no-mitm` prints `ANTHROPIC_BASE_URL=http://127.0.0.1:3457` (plus `API_TIMEOUT_MS` when `pool.hold_seconds` is set), and the extension accepts it. However, Claude Code treats a non-Anthropic base URL as a gateway: MCP tool search defaults to off, Remote Control turns off, and features that dial `api.anthropic.com` directly bypass the pool.
+`tug env --no-mitm` prints `ANTHROPIC_BASE_URL=http://127.0.0.1:3457` alongside loopback `NO_PROXY` entries (plus `API_TIMEOUT_MS` when `pool.hold_seconds` is set) and unsets any shell proxy variables pointing at Tug, and the extension accepts it. However, Claude Code treats a non-Anthropic base URL as a gateway: MCP tool search defaults to off, Remote Control turns off, and features that dial `api.anthropic.com` directly bypass the pool.
 
-In MITM mode the API host remains `api.anthropic.com`, so those features stay active. Tug terminates TLS only for Anthropic's host (and `chatgpt.com` when Codex accounts are in the pool); every other host passes through untouched. Sign-in, token refresh, Remote Control, and claude.ai file transfers keep using the extension's own login rather than a pooled account. Only processes receiving `NODE_EXTRA_CA_CERTS` trust Tug's local CA, so your system trust store stays clean.
+In MITM mode the API host remains `api.anthropic.com`, so those features stay active. Tug terminates TLS only for Anthropic's host (and `chatgpt.com` when Codex accounts are in the pool and `proxy.terminal_only` is `false`). Every other host, including `claude.ai`, passes through untouched. Sign-in, token refresh, Remote Control, and OAuth account endpoints on `api.anthropic.com` keep using the extension's own login rather than a pooled account. Only processes receiving `NODE_EXTRA_CA_CERTS` trust Tug's local CA, so your system trust store stays clean.
 
 ## Notes
 
@@ -116,7 +116,7 @@ In MITM mode the API host remains `api.anthropic.com`, so those features stay ac
 
 Rebuilding `tug` does not restart the background service. Re-run `tug service install` between tasks so the service picks up the new binary. Compare `tug version` with `server.version` in `tug status --json` to check whether a restart is due.
 
-Restart the service as well if `tug env` or `tug claude` warns that the MITM certificate is close to expiry or needs a new hostname (for example after adding your first Codex account). A fresh start renews the certificate; reopen any VS Code chat that started before the renewal.
+Restart the service as well if `tug env`, `tug status`, `tug doctor`, or the `tug serve` log warns that the MITM certificate is close to expiry, or after changing a custom global `proxy.upstream` hostname. A fresh start renews or updates the certificate, and any VS Code chat that started before the renewal should be reopened.
 
 ## Turning it off
 
