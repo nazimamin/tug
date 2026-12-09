@@ -1,0 +1,104 @@
+{
+  "source": "Captured from one Claude Code subscription turn (claude-opus-5-5). Keeps only header names in wire order plus synthetic rate-limit header values and content-type.",
+  "client": "2.1.332 (Claude Code)",
+  "messages_reply": {
+    "status": 200,
+    "headers": {
+      "anthropic-ratelimit-unified-5h-reset": "1795824600",
+      "anthropic-ratelimit-unified-5h-status": "allowed",
+      "anthropic-ratelimit-unified-5h-utilization": "0.0",
+      "anthropic-ratelimit-unified-7d-reset": "1796241600",
+      "anthropic-ratelimit-unified-7d-status": "allowed_warning",
+      "anthropic-ratelimit-unified-7d-surpassed-threshold": "0.75",
+      "anthropic-ratelimit-unified-7d-utilization": "0.75",
+      "anthropic-ratelimit-unified-fallback-percentage": "0.5",
+      "anthropic-ratelimit-unified-overage-disabled-reason": "out_of_credits",
+      "anthropic-ratelimit-unified-overage-status": "rejected",
+      "anthropic-ratelimit-unified-representative-claim": "seven_day",
+      "anthropic-ratelimit-unified-reset": "1796241600",
+      "anthropic-ratelimit-unified-status": "allowed_warning",
+      "content-type": "text/event-stream; charset=utf-8"
+    },
+    "header_names": [
+      "Date",
+      "Content-Type",
+      "Transfer-Encoding",
+      "Connection",
+      "Cache-Control",
+      "anthropic-ratelimit-unified-5h-status",
+      "anthropic-ratelimit-unified-representative-claim",
+      "anthropic-ratelimit-unified-overage-status",
+      "anthropic-ratelimit-unified-reset",
+      "anthropic-ratelimit-unified-5h-utilization",
+      "anthropic-ratelimit-unified-7d-reset",
+      "anthropic-ratelimit-unified-5h-reset",
+      "anthropic-ratelimit-unified-7d-status",
+      "anthropic-ratelimit-unified-7d-surpassed-threshold",
+      "anthropic-ratelimit-unified-fallback-percentage",
+      "anthropic-ratelimit-unified-overage-disabled-reason",
+      "anthropic-ratelimit-unified-7d-utilization",
+      "anthropic-ratelimit-unified-status",
+      "accept-encoding",
+      "strict-transport-security",
+      "request-id",
+      "traceresponse",
+      "anthropic-organization-id",
+      "anthropic-workspace-id",
+      "Content-Encoding",
+      "vary",
+      "Server",
+      "server-timing",
+      "cf-cache-status",
+      "X-Robots-Tag",
+      "Content-Security-Policy",
+      "CF-RAY"
+    ]
+  },
+  "startup_requests": [
+    {
+      "method": "GET",
+      "path": "/api/claude_code/policy_limits",
+      "status": 304
+    },
+    {
+      "method": "POST",
+      "path": "/api/eval/sdk-<key>",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/claude_code/settings",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/claude_code_penguin_mode",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/claude_cli/bootstrap",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/mcp_servers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/v1/messages",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/claude_code/metrics",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/event_logging/v2/batch",
+      "status": 200
+    }
+  ]
+}

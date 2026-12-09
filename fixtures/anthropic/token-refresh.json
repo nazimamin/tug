@@ -1,0 +1,48 @@
+{
+  "source": "Synthetic Anthropic OAuth token-refresh request and response payloads (granted, refused, rate-limited, and server error).",
+  "request": {
+    "source": "`refreshAccessToken`: a JSON POST to https://platform.claude.com/v1/oauth/token. The fake serves the same path on its own address. the client sends Claude Code's OAuth client ID (DEFAULT_CLIENT_ID) as client_id; the fake does not read it, and it is left out here.",
+    "method": "POST",
+    "path": "/v1/oauth/token",
+    "body": {
+      "grant_type": "refresh_token",
+      "refresh_token": "fake-refresh-a-0"
+    }
+  },
+  "granted": {
+    "source": "The token endpoint's answer, with its fields in that order. The eight-hour expires_in is \"the ordinary eight hours\" of .",
+    "status": 200,
+    "body": "{\"access_token\":\"fake-access-a-1\",\"refresh_token\":\"fake-refresh-a-1\",\"token_type\":\"Bearer\",\"expires_in\":28800}"
+  },
+  "refused": {
+    "source": "The endpoint's answer to a refresh token it does not accept. `refusesGrant` reads the code.",
+    "status": 400,
+    "body": "{\"error\":\"invalid_grant\"}"
+  },
+  "rate_limited": {
+    "source": "`tokenServer(429, { 'retry-after': '120' })`: the endpoint asking to be left alone, with its Retry-After in seconds. The same test also sends it with no Retry-After.",
+    "status": 429,
+    "headers": [
+      [
+        "content-type",
+        "application/json"
+      ],
+      [
+        "retry-after",
+        "120"
+      ]
+    ],
+    "body": "{\"error\":{\"type\":\"rate_limit_error\"}}"
+  },
+  "server_error": {
+    "source": "\"a refresh with its budget spent is never sent, and a retry is not sent past it\": the endpoint failing for now, `reply(503, {})`.",
+    "status": 503,
+    "headers": [
+      [
+        "content-type",
+        "application/json"
+      ]
+    ],
+    "body": "{}"
+  }
+}

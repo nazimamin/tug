@@ -1,0 +1,56 @@
+{
+  "clients": [
+    {
+      "name": "alice",
+      "total": {
+        "requests": 12,
+        "connections": 1,
+        "input_tokens": 4000,
+        "output_tokens": 1500
+      },
+      "last_used": "2026-11-28T09:29:00.000Z",
+      "windows": {
+        "five_hour": {
+          "requests": 3,
+          "connections": 1,
+          "input_tokens": 900,
+          "output_tokens": 300
+        },
+        "twenty_four_hour": {
+          "requests": 12,
+          "connections": 1,
+          "input_tokens": 4000,
+          "output_tokens": 1500
+        }
+      }
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "project",
+      "rows": [
+        {
+          "name": "tug",
+          "total": {
+            "requests": 5,
+            "connections": 0,
+            "input_tokens": 1200,
+            "output_tokens": 600
+          },
+          "last_used": "2026-11-28T09:28:00.000Z",
+          "windows": null
+        }
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "alice",
+      "weekly_usd": 25.0,
+      "spent_usd": 4.5,
+      "remaining_usd": 20.5,
+      "resets_at": "2026-12-01T09:30:00.000Z"
+    }
+  ],
+  "last_event": "7f3a09c2:4822"
+}

@@ -1,0 +1,10 @@
+Client usage
+
+Clients:
+  alice  12 requests, 1 connection, 5.5k tok (in 4.0k, out 1.5k)
+
+Dimension project:
+  tug  5 requests, 1.8k tok (in 1.2k, out 600)
+
+Weekly limits:
+  alice  $4.50 / $25.00 (remaining $20.50, resets 2026-12-01T09:30:00.000Z)

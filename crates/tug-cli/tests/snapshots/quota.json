@@ -1,0 +1,146 @@
+{
+  "accounts": [
+    {
+      "account": {
+        "id": 1795858200001,
+        "name": "work"
+      },
+      "disabled": false,
+      "state": {
+        "kind": "ok"
+      },
+      "tier": {
+        "rate_limit_tier": "default_claude_max_20x",
+        "seat_tier": null,
+        "weight": 20
+      },
+      "five_hour_window": true,
+      "weekly_window": true,
+      "buckets": {
+        "five_hour": {
+          "used": 0.52,
+          "remaining": 0.48,
+          "resets_at": "2026-11-28T11:43:00.000Z",
+          "seen_at": "2026-11-28T09:29:00.000Z",
+          "source": "own"
+        },
+        "weekly": {
+          "used": 0.885,
+          "remaining": 0.115,
+          "resets_at": "2026-12-01T13:30:00.000Z",
+          "seen_at": "2026-11-28T09:29:00.000Z",
+          "source": "own"
+        },
+        "sonnet": null,
+        "fable": {
+          "used": 1.0,
+          "remaining": 0.0,
+          "resets_at": "2026-12-01T13:30:00.000Z",
+          "seen_at": "2026-11-28T09:29:00.000Z",
+          "source": "own"
+        }
+      },
+      "provider": "anthropic",
+      "auth_kind": "oauth",
+      "codex_plan_type": null,
+      "codex_buckets": [],
+      "spend": null,
+      "reset_credits": null,
+      "subscription_lost": null,
+      "outside_spend": {},
+      "forecast": {},
+      "api": null,
+      "upstream": null,
+      "is_local_upstream": false,
+      "credit": null,
+      "backend_quota": null
+    },
+    {
+      "account": {
+        "id": 1795858200010,
+        "name": "gpt"
+      },
+      "disabled": false,
+      "state": {
+        "kind": "ok"
+      },
+      "tier": {
+        "rate_limit_tier": null,
+        "seat_tier": null,
+        "weight": null
+      },
+      "five_hour_window": true,
+      "weekly_window": true,
+      "buckets": {
+        "five_hour": {
+          "used": 0.25,
+          "remaining": 0.75,
+          "resets_at": "2026-11-28T12:30:00.000Z",
+          "seen_at": "2026-11-28T09:29:00.000Z",
+          "source": "own"
+        },
+        "weekly": {
+          "used": 0.4,
+          "remaining": 0.6,
+          "resets_at": "2026-12-03T09:30:00.000Z",
+          "seen_at": "2026-11-28T09:29:00.000Z",
+          "source": "own"
+        },
+        "sonnet": null,
+        "fable": null
+      },
+      "provider": "codex",
+      "auth_kind": "oauth",
+      "codex_plan_type": "plus",
+      "codex_buckets": [
+        {
+          "slug": "gpt_5_3_codex_spark",
+          "name": "GPT-5.3-Codex-Spark",
+          "used": 0.62,
+          "resets_at": "2026-12-02T09:30:00.000Z",
+          "seen_at": "2026-11-28T09:29:00.000Z"
+        }
+      ],
+      "spend": null,
+      "reset_credits": null,
+      "subscription_lost": null,
+      "outside_spend": {},
+      "forecast": {},
+      "api": null,
+      "upstream": null,
+      "is_local_upstream": false,
+      "credit": null,
+      "backend_quota": null
+    }
+  ],
+  "pool": {
+    "five_hour": {
+      "capacity_weight": 20.0,
+      "used_weight": 10.4,
+      "remaining_weight": 9.6,
+      "used": 0.52,
+      "remaining": 0.48,
+      "known_accounts": 1,
+      "next_reset_at": "2026-11-28T11:43:00.000Z",
+      "exempt_accounts": 0,
+      "exempt_weight": 0.0
+    },
+    "weekly": {
+      "capacity_weight": 20.0,
+      "used_weight": 17.7,
+      "remaining_weight": 2.3,
+      "used": 0.885,
+      "remaining": 0.115,
+      "known_accounts": 1,
+      "next_reset_at": "2026-12-01T13:30:00.000Z",
+      "exempt_accounts": null,
+      "exempt_weight": null
+    },
+    "sonnet": null,
+    "fable": null
+  },
+  "unknown_tiers": [],
+  "fleet_forecast": null,
+  "fleet_timeline": null,
+  "last_event": "7f3a09c2:4812"
+}

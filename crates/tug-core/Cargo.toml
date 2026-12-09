@@ -1,0 +1,43 @@
+[package]
+name = "tug-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The core depends on the domain, the config and the providers crate, and on
+# no other crate of ours: the wiring in `tug` turns the store's snapshot into
+# a `Start` and the core's `Save` messages into store calls.
+[dependencies]
+tug-domain = { path = "../tug-domain" }
+tug-config = { path = "../tug-config" }
+tug-providers = { path = "../tug-providers" }
+base64.workspace = true
+bytes.workspace = true
+getrandom.workspace = true
+http.workspace = true
+hyper = { workspace = true, features = ["client", "http1"] }
+hyper-util = { workspace = true, features = ["tokio"] }
+# `signal`: the upkeep sends a signal of 0 to see whether a launch's
+# `tug claude` still runs, which the standard library has no call for and
+# `unsafe` may not reach through `libc`.
+# `feature`: `sysconf(CLK_TCK)` on Linux to convert `/proc/<pid>/stat` start
+# ticks to wall-clock seconds for PID-reuse detection without `unsafe`.
+nix = { workspace = true, features = ["signal", "feature"] }
+serde_json.workspace = true
+sha2.workspace = true
+socket2.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "process", "rt", "sync", "time"] }
+tokio-rustls.workspace = true
+tokio-util = { workspace = true, features = ["rt"] }
+tracing.workspace = true
+webpki-roots.workspace = true
+
+[dev-dependencies]
+tug-testkit = { path = "../tug-testkit" }
+rcgen.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["process", "rt-multi-thread", "test-util"] }
+
+[lints]
+workspace = true

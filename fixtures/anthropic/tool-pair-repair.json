@@ -1,0 +1,215 @@
+{
+  "source": "Synthetic Messages API request bodies and their expected tool-pair-sanitized JSON outputs (null when unchanged). Nothing here comes from a real session.",
+  "cases": [
+    {
+      "name": "tail tool_use with no result",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"do the thing\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_a\",\"name\":\"a\",\"input\":{}},{\"type\":\"tool_use\",\"id\":\"toolu_b\",\"name\":\"b\",\"input\":{}}]}]}",
+      "out": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"do the thing\"}]}"
+    },
+    {
+      "name": "tool-free body",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"just a plain question\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a plain answer\"}]}]}",
+      "out": null
+    },
+    {
+      "name": "well-formed pair",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"go\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_ok\",\"name\":\"a\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_ok\",\"content\":\"done\"}]},{\"role\":\"assistant\",\"content\":\"all set\"}]}",
+      "out": null
+    },
+    {
+      "name": "dangling tool_result beside text",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_missing\",\"content\":\"orphan\"},{\"type\":\"text\",\"text\":\"and here is my next ask\"}]}]}",
+      "out": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"and here is my next ask\"}]}]}"
+    },
+    {
+      "name": "orphan beside real content",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"let me check\"},{\"type\":\"tool_use\",\"id\":\"toolu_dead\",\"name\":\"a\",\"input\":{}}]}]}",
+      "out": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"let me check\"}]}]}"
+    },
+    {
+      "name": "dropped turn merges its neighbours",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"start\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"first\"}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_gone\",\"content\":\"x\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"second\"}]}]}",
+      "out": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"start\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"first\"},{\"type\":\"text\",\"text\":\"second\"}]}]}"
+    },
+    {
+      "name": "not a messages path",
+      "url": "/v1/complete",
+      "content_type": "application/json",
+      "body": "{\"model\":\"x\",\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_z\",\"name\":\"a\",\"input\":{}}]}]}",
+      "out": null
+    },
+    {
+      "name": "not JSON",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "not json at all \"tool_use\"",
+      "out": null
+    },
+    {
+      "name": "text content type",
+      "url": "/v1/messages",
+      "content_type": "text/plain",
+      "body": "{\"model\":\"x\",\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_z\",\"name\":\"a\",\"input\":{}}]}]}",
+      "out": null
+    },
+    {
+      "name": "count_tokens",
+      "url": "/v1/messages/count_tokens",
+      "content_type": "application/json",
+      "body": "{\"model\":\"x\",\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_ct\",\"name\":\"a\",\"input\":{}}]}]}",
+      "out": "{\"model\":\"x\",\"messages\":[]}"
+    },
+    {
+      "name": "separated pair",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"start\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_gap\",\"name\":\"noop\",\"input\":{}}]},{\"role\":\"user\",\"content\":\"unrelated next turn\"},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_gap\",\"content\":\"late\"}]}]}",
+      "out": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"start\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]},{\"role\":\"user\",\"content\":\"unrelated next turn\"}]}"
+    },
+    {
+      "name": "cascade",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"go\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_A\",\"name\":\"a\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_A\",\"content\":\"ra\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_B\",\"name\":\"b\",\"input\":{}}]},{\"role\":\"user\",\"content\":\"chatter\"},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_B\",\"content\":\"rb late\"}]}]}",
+      "out": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"go\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_A\",\"name\":\"a\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_A\",\"content\":\"ra\"},{\"type\":\"text\",\"text\":\"chatter\"}]}]}"
+    },
+    {
+      "name": "continue keeps its tool_result",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":{\"type\":\"continue\",\"previous_message_id\":\"msg_prev\"},\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]}]}",
+      "out": null
+    },
+    {
+      "name": "continue is not left on its system turn",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":{\"type\":\"continue\",\"previous_message_id\":\"msg_prev\"},\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}",
+      "out": null
+    },
+    {
+      "name": "no thread is repaired",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}",
+      "out": "{\"model\":\"claude\",\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "a create is repaired",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":{\"type\":\"create\"},\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}",
+      "out": "{\"model\":\"claude\",\"thread\":{\"type\":\"create\"},\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "an empty thread is repaired",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":{},\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}",
+      "out": "{\"model\":\"claude\",\"thread\":{},\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "a string thread is repaired",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":\"continue\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}",
+      "out": "{\"model\":\"claude\",\"thread\":\"continue\",\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "a null thread is repaired",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":null,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}",
+      "out": "{\"model\":\"claude\",\"thread\":null,\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "continue past its first message",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":{\"type\":\"continue\",\"previous_message_id\":\"msg_prev\"},\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"system\",\"content\":[],\"output_config\":{\"effort\":\"high\"}},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_lost\",\"name\":\"noop\",\"input\":{}}]},{\"role\":\"user\",\"content\":\"no result for it\"}]}",
+      "out": null
+    },
+    {
+      "name": "the resent create",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":{\"type\":\"create\"},\"messages\":[{\"role\":\"user\",\"content\":\"go\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_thread\",\"name\":\"noop\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_lost\",\"name\":\"noop\",\"input\":{}}]},{\"role\":\"user\",\"content\":\"no result for it\"}]}",
+      "out": "{\"model\":\"claude\",\"thread\":{\"type\":\"create\"},\"messages\":[{\"role\":\"user\",\"content\":\"go\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_thread\",\"name\":\"noop\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"},{\"type\":\"text\",\"text\":\"no result for it\"}]}]}"
+    },
+    {
+      "name": "continue on count_tokens",
+      "url": "/v1/messages/count_tokens",
+      "content_type": "application/json",
+      "body": "{\"model\":\"claude\",\"thread\":{\"type\":\"continue\",\"previous_message_id\":\"msg_prev\"},\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"}]},{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}",
+      "out": null
+    },
+    {
+      "name": "an empty content array is dropped",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"a\"},{\"role\":\"assistant\",\"content\":[]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"x\",\"content\":\"r\"},{\"type\":\"text\",\"text\":\"b\"}]}]}",
+      "out": "{\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"},{\"type\":\"text\",\"text\":\"b\"}]}]}"
+    },
+    {
+      "name": "string contents merge as text blocks",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"a\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"x\",\"name\":\"n\",\"input\":{}}]},{\"role\":\"user\",\"content\":\"b\"}]}",
+      "out": "{\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"},{\"type\":\"text\",\"text\":\"b\"}]}]}"
+    },
+    {
+      "name": "a merged tool_use is judged on the next pass",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"k\",\"name\":\"n\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"gone\",\"content\":\"r\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"t\"}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"k\",\"content\":\"late\"}]}]}",
+      "out": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"t\"}]}]}"
+    },
+    {
+      "name": "ids that are not strings are kept",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":7,\"name\":\"n\",\"input\":{}},{\"type\":\"tool_use\",\"id\":\"q\",\"name\":\"n\",\"input\":{}}]}]}",
+      "out": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":7,\"name\":\"n\",\"input\":{}}]}]}"
+    },
+    {
+      "name": "messages that are not objects",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"messages\":[null,\"text\",5,{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"z\",\"name\":\"n\",\"input\":{}}]},{\"role\":\"user\",\"content\":\"end\"}]}",
+      "out": "{\"messages\":[null,\"text\",5,{\"role\":\"user\",\"content\":\"end\"}]}"
+    },
+    {
+      "name": "escaped ids",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"t\\u0031\",\"name\":\"n\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"t1\",\"content\":\"r\"}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_\\u0072esult\",\"tool_use_id\":\"none\",\"content\":\"x\"}]}]}",
+      "out": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"n\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"t1\",\"content\":\"r\"}]}]}"
+    },
+    {
+      "name": "no content type",
+      "url": "/v1/messages",
+      "content_type": null,
+      "body": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"z\",\"name\":\"n\",\"input\":{}}]}]}",
+      "out": "{\"messages\":[]}"
+    },
+    {
+      "name": "whitespace and other fields kept",
+      "url": "/v1/messages",
+      "content_type": "application/json",
+      "body": "{\n  \"model\": \"claude\",\n  \"metadata\": {\n    \"user_id\": \"{\\\"account_uuid\\\":\\\"x\\\"}\"\n  },\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"go\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": [\n        {\n          \"type\": \"thinking\",\n          \"thinking\": \"t\",\n          \"signature\": \"s\"\n        },\n        {\n          \"type\": \"tool_use\",\n          \"id\": \"w\",\n          \"name\": \"n\",\n          \"input\": {\n            \"b\": 1,\n            \"a\": [\n              1.5,\n              2000\n            ]\n          }\n        }\n      ]\n    }\n  ],\n  \"tools\": [\n    {\n      \"name\": \"n\",\n      \"input_schema\": {\n        \"z\": 1,\n        \"a\": 2\n      }\n    }\n  ]\n}",
+      "out": "{\"model\":\"claude\",\"metadata\":{\"user_id\":\"{\\\"account_uuid\\\":\\\"x\\\"}\"},\"messages\":[{\"role\":\"user\",\"content\":\"go\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"t\",\"signature\":\"s\"}]}],\"tools\":[{\"name\":\"n\",\"input_schema\":{\"z\":1,\"a\":2}}]}"
+    }
+  ]
+}

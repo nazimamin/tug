@@ -1,0 +1,12 @@
+work  [claude · default_claude_max_20x]
+  5h 52% (2h13m) | 7d 88.5% (3d4h) | sonnet 22% (3d4h)
+  warning: Max subscription not detected on last profile check
+  spend: $2.50 / $50.00
+  resets: 2 banked, 1 fable-only, expires in 10d
+  outside: unified7d 12%
+  forecast: unified7d 2.4%/h, cap in 4h
+
+Pool: 5h 52% used (1 account, weight 20) | 7d 88.5% used (1 account, weight 20)
+Fleet forecast: all out in 4h (bound by 7d, 42%/day); first back in 3d4h
+7d outages (1.0x): in 4h for 3d
+7d outages (1.25x): in 3h for 3d1h

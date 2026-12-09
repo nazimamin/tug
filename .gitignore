@@ -1,0 +1,18 @@
+target/
+/dist/
+
+# Build, profile, and local runtime artifacts
+**/*.rs.bk
+*.profraw
+*.profdata
+*.log
+.env
+.env.*
+
+# Editor, agent, and system files
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
+*.swp
+*~

@@ -1,0 +1,297 @@
+{
+  "source": "Synthetic Anthropic refusal payloads and headers (rate limits, auth rejections, overloads, and thread errors).",
+  "refusals": [
+    {
+      "name": "window spent",
+      "source": "`rateLimited`: a subscription 429 that names when its window resets. The retry-after there is the seconds left until the reset; here it is a fixed value.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "retry-after",
+          "3600"
+        ],
+        [
+          "anthropic-ratelimit-unified-5h-status",
+          "rejected"
+        ],
+        [
+          "anthropic-ratelimit-unified-5h-reset",
+          "1800000000"
+        ],
+        [
+          "anthropic-ratelimit-unified-5h-utilization",
+          "1"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\"}}"
+    },
+    {
+      "name": "per-minute limit",
+      "source": "`runAgainstThrottlingUpstream`: a rate-limit 429 with retry-after.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "retry-after",
+          "1"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\"}}"
+    },
+    {
+      "name": "not retryable",
+      "source": "The first test's rejection headers and `errorBody`. the client also sent `anthropic-ratelimit-unified-overage-disabled-reason`, `anthropic-ratelimit-unified-reset` and `request-id` there; the fake sends the account's quota headers instead.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "x-should-retry",
+          "false"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Usage credits are required for fast mode.\"}}"
+    },
+    {
+      "name": "headerless",
+      "source": "A 429 with no anthropic-ratelimit-* header and no retry-after (request-scoped).",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "x-should-retry",
+          "true"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Error\"}}"
+    },
+    {
+      "name": "overloaded",
+      "source": "A 529.",
+      "status": 529,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}"
+    },
+    {
+      "name": "server error",
+      "source": "`failA`: a 5xx other than 529.",
+      "status": 500,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"api_error\"}}"
+    },
+    {
+      "name": "unknown token",
+      "source": "The upstream's answer to a dead key or token.",
+      "status": 401,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid\"}}"
+    },
+    {
+      "name": "unknown path",
+      "source": "A 404 from the upstream.",
+      "status": 404,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"not_found_error\"}}"
+    },
+    {
+      "name": "revoked token",
+      "source": "`revokingUpstream`: an access token revoked before its clock expiry, \"something else refreshed the same token family\".",
+      "status": 401,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"OAuth access token has been revoked\"}}"
+    },
+    {
+      "name": "not allowed",
+      "source": "`forbiddingUpstream`: a credential the API will not serve at all, with no code.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"Request not allowed\"}}"
+    },
+    {
+      "name": "entitlement denied",
+      "source": "`entitlementError()`.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"OAuth authentication is currently not allowed for this organization.\",\"details\":{\"error_code\":\"oauth_not_allowed_for_organization\"}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "scope insufficient",
+      "source": "`scopeUpstream`: an inference-only token on a call that needs user:profile.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"OAuth token does not meet scope requirement user:profile\",\"details\":{\"error_code\":\"oauth_scope_insufficient\",\"required_scopes\":[\"user:profile\"],\"match\":\"any\"}}}"
+    },
+    {
+      "name": "verification hold",
+      "source": "\"a verification hold reports the portal link instead of a re-login\".",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"Your account can't receive replies from Claude right now.\",\"details\":{\"error_code\":\"verification_required\",\"remediation_url\":\"https://portal.anthropic.com/verify?org=test-org\",\"capability\":\"avocado\"}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "verification required",
+      "source": "`errorBody('permission_error', KYC_MESSAGE, 'verification_required')`.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"Identity verification is required to keep using Claude. Verify at https://claude.ai/settings/verify.\",\"details\":{\"error_code\":\"verification_required\"}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "account on hold",
+      "source": "`errorBody('permission_error', HOLD_MESSAGE, 'account_on_hold')`.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted\",\"details\":{\"error_code\":\"account_on_hold\"}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "organization on hold",
+      "source": "`errorBody('permission_error', 'This organization is on hold.', 'organization_on_hold')`.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"This organization is on hold.\",\"details\":{\"error_code\":\"organization_on_hold\"}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "organization disabled",
+      "source": "`errorBody('invalid_request_error', 'This organization has been disabled.', 'organization_disabled')`, a 400 there.",
+      "status": 400,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"This organization has been disabled.\",\"details\":{\"error_code\":\"organization_disabled\"}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "restricted regime endpoint",
+      "source": "`errorBody('permission_error', 'Not available from this endpoint.', 'restricted_regime_endpoint')`.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"Not available from this endpoint.\",\"details\":{\"error_code\":\"restricted_regime_endpoint\"}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "ip not in allowed range",
+      "source": "`errorBody('permission_error', 'Your IP is not allowed. See https://platform.claude.com/settings/network', 'ip_not_in_allowed_range')`.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"permission_error\",\"message\":\"Your IP is not allowed. See https://platform.claude.com/settings/network\",\"details\":{\"error_code\":\"ip_not_in_allowed_range\"}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "organization disabled without a code",
+      "source": "The older form: `errorBody('invalid_request_error', 'This organization has been disabled.')`, a 400 with no code.",
+      "status": 400,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"This organization has been disabled.\"},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "verification required without a code",
+      "source": "The older form: `errorBody('invalid_request_error', 'Identity verification is required to continue.')`, a 400 with no code.",
+      "status": 400,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Identity verification is required to continue.\"},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "thread not found",
+      "source": "`threadKeepingUpstream`: a continue on an account that does not hold its thread.",
+      "status": 404,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"not_found_error\",\"message\":\"No thread state\",\"details\":{\"error_code\":\"thread_not_found\"}}}"
+    }
+  ]
+}

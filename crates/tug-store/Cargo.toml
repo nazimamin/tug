@@ -1,0 +1,21 @@
+[package]
+name = "tug-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The store depends on the domain and on no other crate of ours, and on no
+# async runtime: the core bridges each acknowledgment to its own runtime.
+[dependencies]
+tug-domain = { path = "../tug-domain" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

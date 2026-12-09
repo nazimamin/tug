@@ -1,0 +1,9 @@
+> work (Claude Max, login)  prio 0
+       Email: ada@example.com
+       Org:   Acme
+       ID:    1795858200001
+       Token: expires in 5h 40m
+       UUID:  0d1e2f3a-4b5c-4d6e-8f70-81a2b3c4d5e6
+  spare (Claude Pro, import)  prio 5  disabled
+       ID:    1795858200002
+       Token: expires in 3h 12m

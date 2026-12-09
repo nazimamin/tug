@@ -1,0 +1,2 @@
+Added API-key account "api-2" (priority 100).
+Last-resort priority (100): used only after OAuth accounts are exhausted. Change with: tug accounts priority api-2 <n>

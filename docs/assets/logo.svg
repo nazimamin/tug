@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 148" width="304" height="148" role="img" aria-label="Tug">
+  <title>Tug</title>
+  <!-- The logo carries its own dark ground so it reads the same on light and dark pages.
+       An image cannot see a viewer's theme, so switching files by color scheme is not reliable. -->
+  <rect x="1" y="1" width="302" height="146" rx="24" fill="#0d1117" stroke="#3d444d" stroke-width="2"/>
+  <g transform="translate(27 22)">
+    <path d="M12 32H106" stroke="#6e7681" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="12" cy="32" r="8" fill="#f0524a"/>
+    <circle cx="36" cy="32" r="8" fill="#f2a81d"/>
+    <circle cx="60" cy="32" r="8" fill="#2fb350"/>
+    <g fill="none" stroke="#e6edf3" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M118 10V60a12 12 0 0 0 12 12h4"/>
+      <path d="M106 32H132"/>
+      <path d="M154 32V56a16 16 0 0 0 32 0V32"/>
+      <rect x="208" y="32" width="32" height="40" rx="16"/>
+      <path d="M240 56V78a16 16 0 0 1-16 16h-10"/>
+    </g>
+  </g>
+</svg>

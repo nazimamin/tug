@@ -1,0 +1,13 @@
+{
+  "signed_in": true,
+  "adopted": 1,
+  "pushed": 1,
+  "created": 0,
+  "added": 0,
+  "evicted": 0,
+  "expired": 0,
+  "emptied": 0,
+  "rows": 3,
+  "last_sync_at": "2026-11-28T09:30:00.000Z",
+  "last_error": null
+}

@@ -1,0 +1,383 @@
+{
+  "source": "Expected JSON bodies, details, and Retry-After waits for Tug's own 429 pool-exhausted responses (resets computed from 1800003600000 ms).",
+  "exhausted": [
+    {
+      "name": "every account at its quota",
+      "model": "claude-opus-5",
+      "retry_after": 60,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": false,
+          "error": null
+        },
+        {
+          "name": "b",
+          "disabled": false,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request for claude-opus-5: all 2 accounts are at their quota or rate limit. Quota resets in 60s.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 60,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "one account, no model",
+      "model": null,
+      "retry_after": 30,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": false,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request: all 1 account are at their quota or rate limit. Quota resets in 30s.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 30,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "a disabled account is set aside",
+      "model": null,
+      "retry_after": 60,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": false,
+          "error": null
+        },
+        {
+          "name": "b",
+          "disabled": false,
+          "error": null
+        },
+        {
+          "name": "c",
+          "disabled": true,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request: all 2 accounts (1 more disabled) are at their quota or rate limit. Quota resets in 60s.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 60,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "no reset to name",
+      "model": null,
+      "retry_after": 0,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": false,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request: all 1 account are at their quota or rate limit. Retry shortly.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 0,
+        "resets_at": null
+      }
+    },
+    {
+      "name": "a fleet spent for days",
+      "model": "claude-opus-5",
+      "retry_after": 185400,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": false,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request for claude-opus-5: all 1 account are at their quota or rate limit. Quota resets in 2d 4h.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 185400,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "a dead credential beside a spent account",
+      "model": "claude-fable-5-1",
+      "retry_after": 60,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": false,
+          "error": null
+        },
+        {
+          "name": "b",
+          "disabled": false,
+          "error": "credential_rejected"
+        }
+      ],
+      "message": "No account can serve this request for claude-fable-5-1: account \"b\" needs re-login (run: tug login); 1 account is at its quota or rate limit. Quota resets in 60s.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 60,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "only dead credentials",
+      "model": "claude-fable-5-1",
+      "retry_after": 60,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "b",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "c",
+          "disabled": true,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request for claude-fable-5-1: accounts \"a\", \"b\" need re-login (run: tug login), and no other account is eligible for it. (1 more disabled)",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 60,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "five dead accounts, three named",
+      "model": null,
+      "retry_after": 60,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "b",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "c",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "d",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "e",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "spent",
+          "disabled": false,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request: accounts \"a\", \"b\", \"c\" and 2 more need re-login (run: tug login); 1 account is at its quota or rate limit. Quota resets in 60s.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 60,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "a refused account",
+      "model": "claude-opus-5",
+      "retry_after": 300,
+      "accounts": [
+        {
+          "name": "r",
+          "disabled": false,
+          "error": "account_on_hold"
+        },
+        {
+          "name": "s",
+          "disabled": false,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request for claude-opus-5: account \"r\" was refused by upstream (see: tug status); 1 account is at its quota or rate limit. Quota resets in 5m.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 300,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "a dead and a refused account, nobody waiting",
+      "model": null,
+      "retry_after": 60,
+      "accounts": [
+        {
+          "name": "d",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "r",
+          "disabled": false,
+          "error": "organization_disabled"
+        }
+      ],
+      "message": "No account can serve this request: account \"d\" needs re-login (run: tug login); account \"r\" was refused by upstream (see: tug status), and no other account is eligible for it.",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 60,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "plain records",
+      "model": "m",
+      "retry_after": 90,
+      "accounts": [
+        {
+          "name": "x",
+          "disabled": false,
+          "error": "credential_rejected"
+        },
+        {
+          "name": "y",
+          "disabled": false,
+          "error": null
+        },
+        {
+          "name": "z",
+          "disabled": true,
+          "error": "credential_rejected"
+        }
+      ],
+      "message": "No account can serve this request for m: account \"x\" needs re-login (run: tug login); 1 account is at its quota or rate limit. Quota resets in 90s. (1 more disabled)",
+      "details": {
+        "error_code": "pool_exhausted",
+        "retry_after_seconds": 90,
+        "resets_at": "2027-01-15T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "every eligible account disabled",
+      "model": null,
+      "retry_after": 60,
+      "accounts": [
+        {
+          "name": "a",
+          "disabled": true,
+          "error": null
+        },
+        {
+          "name": "b",
+          "disabled": true,
+          "error": null
+        }
+      ],
+      "message": "No account can serve this request: every account eligible for it is disabled (2).",
+      "details": {
+        "error_code": "no_eligible_account",
+        "retry_after_seconds": 60,
+        "resets_at": null
+      }
+    },
+    {
+      "name": "no account at all",
+      "model": "claude-opus-5",
+      "retry_after": 60,
+      "accounts": [],
+      "message": "No account can serve this request for claude-opus-5: no configured account is eligible for it \u2014 check which provider its accounts belong to.",
+      "details": {
+        "error_code": "no_eligible_account",
+        "retry_after_seconds": 60,
+        "resets_at": null
+      }
+    }
+  ],
+  "waits": [
+    [
+      1,
+      "1s"
+    ],
+    [
+      60,
+      "60s"
+    ],
+    [
+      119,
+      "119s"
+    ],
+    [
+      120,
+      "2m"
+    ],
+    [
+      121,
+      "3m"
+    ],
+    [
+      720,
+      "12m"
+    ],
+    [
+      3540,
+      "59m"
+    ],
+    [
+      3541,
+      "1h"
+    ],
+    [
+      3600,
+      "1h"
+    ],
+    [
+      11520,
+      "3h 12m"
+    ],
+    [
+      11521,
+      "3h 13m"
+    ],
+    [
+      86340,
+      "23h 59m"
+    ],
+    [
+      86341,
+      "1d"
+    ],
+    [
+      86400,
+      "1d"
+    ],
+    [
+      183600,
+      "2d 3h"
+    ],
+    [
+      183660,
+      "2d 4h"
+    ],
+    [
+      259200,
+      "3d"
+    ]
+  ]
+}

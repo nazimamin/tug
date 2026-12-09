@@ -1,0 +1,323 @@
+{
+  "source": "Recorded scenario table for run-07-every-account-spent",
+  "plan": {
+    "run": "run-07-every-account-spent",
+    "title": "Every account spent",
+    "parts": [
+      {
+        "label": "hold-until-reset",
+        "accounts": [
+          {
+            "id": "a",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.99,
+                "resets_in": 6
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 172800
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.99,
+                "resets_in": 6,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 172800,
+                "seen_in": -60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.99,
+                "resets_in": 3600
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 518400
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.99,
+                "resets_in": 3600,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 518400,
+                "seen_in": -60
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "holdSeconds": 10
+        },
+        "actions": [
+          {
+            "no_later_than": {
+              "at": 2
+            }
+          },
+          {
+            "answer": {
+              "to": {
+                "account": "a"
+              },
+              "reply": {
+                "window_spent": {
+                  "window": "five_hour",
+                  "retry_after": 4,
+                  "resets_in": 6
+                }
+              }
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          "read_current_account"
+        ]
+      },
+      {
+        "label": "hold-runs-out",
+        "accounts": [
+          {
+            "id": "a",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.99,
+                "resets_in": 3600
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 172800
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.99,
+                "resets_in": 3600,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 172800,
+                "seen_in": -60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.99,
+                "resets_in": 7200
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 518400
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.99,
+                "resets_in": 7200,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 518400,
+                "seen_in": -60
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "holdSeconds": 2
+        },
+        "actions": [
+          {
+            "answer": {
+              "to": {
+                "account": "a"
+              },
+              "reply": {
+                "window_spent": {
+                  "window": "five_hour",
+                  "retry_after": 60,
+                  "resets_in": 3600
+                }
+              }
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          "read_current_account"
+        ]
+      }
+    ]
+  },
+  "parts": [
+    {
+      "label": "hold-until-reset",
+      "lines": [
+        {
+          "row": {
+            "request": {
+              "number": 1,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "a",
+                  "status": 429
+                },
+                {
+                  "endpoint": "messages",
+                  "account": "a",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 429,
+              "retry_after": 4,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "rejected",
+                  "utilization": 1.0,
+                  "resets_in": 6
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 172800
+                }
+              ],
+              "overall": "rejected"
+            },
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.0,
+                  "resets_in": 18006
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 172800
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "current_account": {
+              "account": "a"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "hold-runs-out",
+      "lines": [
+        {
+          "row": {
+            "request": {
+              "number": 1,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 429,
+              "ending": "neither",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "a",
+                  "status": 429
+                }
+              ],
+              "error": {
+                "kind": "rate_limit_error",
+                "details": {
+                  "error_code": "pool_exhausted",
+                  "resets_in": 3600
+                }
+              }
+            }
+          },
+          "answers": [
+            {
+              "status": 429,
+              "retry_after": 60,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "rejected",
+                  "utilization": 1.0,
+                  "resets_in": 3600
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 172800
+                }
+              ],
+              "overall": "rejected"
+            }
+          ]
+        },
+        {
+          "row": {
+            "current_account": {
+              "account": "a"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

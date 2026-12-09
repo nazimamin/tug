@@ -1,0 +1,25 @@
+Tug status
+Active       work
+Switch at    98%
+Next         Opus on work, Fable on alt
+Reserved     work (*fable*) for session 3f2a1b9c-0000-4000-8000-000000000001 (last seen 1m ago)
+Blocked      *haiku*
+Routing      fable-pool (*fable*) -> work, haiku-route (*haiku*) [shadowed]
+Pinned       3f2a1b9c -> work (*fable*)
+Sessions     2 active / 3 known
+Server       up 3h12m, version 0.1.0, pid 4242, proxy 127.0.0.1:3457
+
+> work (anthropic, prio 0) active  Acme
+  Plan     Claude Max (default_claude_max_20x)
+  Session  [█████████░░░░░░░░░] 52% reset 2h13m
+  Weekly   [████████████████░░] 88.5% reset 3d4h
+  Fable    [██████████████████] 100% reset 3d4h
+  Models   Opus ✓   Fable ✗
+  Usage    7d: 14 requests, 57.5k tok, est. $1.25
+  Sessions 4f0c2a9e fix the login page, 9a7e3b10 (no title)
+  Login    refresh token expires in 12 days
+
+  alt (anthropic, prio 1) cordoned / error  Personal
+  Quota    unknown
+  Cordoned cordoned 10m ago, 0 remaining (safe to disable or remove)
+  Blocked  needs a new sign-in: the provider refused its refresh token (400); run: tug login

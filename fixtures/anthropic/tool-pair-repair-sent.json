@@ -1,0 +1,125 @@
+{
+  "source": "Expected byte-exact outgoing request bodies after tool-pair sanitization for every case in tool-pair-repair.json. Nothing here comes from a real session.",
+  "cases": [
+    {
+      "name": "tail tool_use with no result",
+      "sent": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"do the thing\"}]}"
+    },
+    {
+      "name": "tool-free body",
+      "sent": null
+    },
+    {
+      "name": "well-formed pair",
+      "sent": null
+    },
+    {
+      "name": "dangling tool_result beside text",
+      "sent": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"and here is my next ask\"}]}]}"
+    },
+    {
+      "name": "orphan beside real content",
+      "sent": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"let me check\"}]}]}"
+    },
+    {
+      "name": "dropped turn merges its neighbours",
+      "sent": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"start\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"first\"},{\"type\":\"text\",\"text\":\"second\"}]}]}"
+    },
+    {
+      "name": "not a messages path",
+      "sent": null
+    },
+    {
+      "name": "not JSON",
+      "sent": null
+    },
+    {
+      "name": "text content type",
+      "sent": null
+    },
+    {
+      "name": "count_tokens",
+      "sent": "{\"model\":\"x\",\"messages\":[]}"
+    },
+    {
+      "name": "separated pair",
+      "sent": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"start\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]},{\"role\":\"user\",\"content\":\"unrelated next turn\"}]}"
+    },
+    {
+      "name": "cascade",
+      "sent": "{\"model\":\"claude\",\"messages\":[{\"role\":\"user\",\"content\":\"go\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_A\",\"name\":\"a\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_A\",\"content\":\"ra\"},{\"type\":\"text\",\"text\":\"chatter\"}]}]}"
+    },
+    {
+      "name": "continue keeps its tool_result",
+      "sent": null
+    },
+    {
+      "name": "continue is not left on its system turn",
+      "sent": null
+    },
+    {
+      "name": "no thread is repaired",
+      "sent": "{\"model\":\"claude\",\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "a create is repaired",
+      "sent": "{\"model\":\"claude\",\"thread\":{\"type\":\"create\"},\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "an empty thread is repaired",
+      "sent": "{\"model\":\"claude\",\"thread\":{},\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "a string thread is repaired",
+      "sent": "{\"model\":\"claude\",\"thread\":\"continue\",\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "a null thread is repaired",
+      "sent": "{\"model\":\"claude\",\"thread\":null,\"messages\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"a mid-conversation reminder\"}]}]}"
+    },
+    {
+      "name": "continue past its first message",
+      "sent": null
+    },
+    {
+      "name": "the resent create",
+      "sent": "{\"model\":\"claude\",\"thread\":{\"type\":\"create\"},\"messages\":[{\"role\":\"user\",\"content\":\"go\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_thread\",\"name\":\"noop\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_thread\",\"content\":\"done\"},{\"type\":\"text\",\"text\":\"no result for it\"}]}]}"
+    },
+    {
+      "name": "continue on count_tokens",
+      "sent": null
+    },
+    {
+      "name": "an empty content array is dropped",
+      "sent": "{\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"},{\"type\":\"text\",\"text\":\"b\"}]}]}"
+    },
+    {
+      "name": "string contents merge as text blocks",
+      "sent": "{\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"},{\"type\":\"text\",\"text\":\"b\"}]}]}"
+    },
+    {
+      "name": "a merged tool_use is judged on the next pass",
+      "sent": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"t\"}]}]}"
+    },
+    {
+      "name": "ids that are not strings are kept",
+      "sent": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":7,\"name\":\"n\",\"input\":{}}]}]}"
+    },
+    {
+      "name": "messages that are not objects",
+      "sent": "{\"messages\":[null,\"text\",5,{\"role\":\"user\",\"content\":\"end\"}]}"
+    },
+    {
+      "name": "escaped ids",
+      "sent": "{\"messages\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"t\\u0031\",\"name\":\"n\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"t1\",\"content\":\"r\"}]}]}"
+    },
+    {
+      "name": "no content type",
+      "sent": "{\"messages\":[]}"
+    },
+    {
+      "name": "whitespace and other fields kept",
+      "sent": "{\n  \"model\": \"claude\",\n  \"metadata\": {\n    \"user_id\": \"{\\\"account_uuid\\\":\\\"x\\\"}\"\n  },\n  \"messages\": [{\n      \"role\": \"user\",\n      \"content\": \"go\"\n    },{\n      \"role\": \"assistant\",\n      \"content\": [{\n          \"type\": \"thinking\",\n          \"thinking\": \"t\",\n          \"signature\": \"s\"\n        }]\n    }],\n  \"tools\": [\n    {\n      \"name\": \"n\",\n      \"input_schema\": {\n        \"z\": 1,\n        \"a\": 2\n      }\n    }\n  ]\n}"
+    }
+  ]
+}

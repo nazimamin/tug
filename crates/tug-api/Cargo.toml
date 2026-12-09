@@ -1,0 +1,43 @@
+[package]
+name = "tug-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The control API's server. It depends on the core, the protocol, the domain
+# (whose `Account` and rule types the core's views hand out), and the store
+# for read-only history queries via `StoreReader`. It never
+# depends on the proxy. The tests start a core from a settings file, so they
+# name `tug-config`, and reach a fake provider through the test kit.
+[dependencies]
+tug-core = { path = "../tug-core" }
+tug-domain = { path = "../tug-domain" }
+tug-store = { path = "../tug-store" }
+# `openapi` gives each type of the wire its schema, for the description
+# that `tug_api::openapi` writes and `schemas/openapi.json` holds.
+tug-protocol = { path = "../tug-protocol", features = ["openapi"] }
+utoipa.workspace = true
+# No feature of `axum` is on: its router, its extractors and its responses
+# need none. The connections are served by hyper directly, so that each is a
+# task on the tracker the wiring gives, which `axum::serve` does not allow.
+axum.workspace = true
+http-body-util.workspace = true
+hyper = { workspace = true, features = ["http1", "server"] }
+hyper-util = { workspace = true, features = ["service", "tokio"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-util = { workspace = true, features = ["rt"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tug-config = { path = "../tug-config" }
+tug-client = { path = "../tug-client" }
+tug-providers = { path = "../tug-providers" }
+tug-testkit = { path = "../tug-testkit" }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["io-util", "rt-multi-thread", "test-util"] }
+
+[lints]
+workspace = true

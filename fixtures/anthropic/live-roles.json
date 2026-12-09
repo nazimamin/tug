@@ -1,0 +1,276 @@
+{
+  "source": "Reduced from a debug capture of tug serve forwarding a Claude Code turn in MITM mode. Holds only path shapes and header names; no header values, tokens, accounts, orgs, session IDs, or message text.",
+  "client": "2.1.332",
+  "main_task_header_names": [
+    "accept",
+    "accept-encoding",
+    "anthropic-beta",
+    "anthropic-dangerous-direct-browser-access",
+    "anthropic-dispatch-id",
+    "anthropic-version",
+    "authorization",
+    "connection",
+    "content-length",
+    "content-type",
+    "host",
+    "user-agent",
+    "x-app",
+    "x-claude-1p-request-class",
+    "x-claude-code-prev-tool-durations",
+    "x-claude-code-prompt-id",
+    "x-claude-code-request-class",
+    "x-claude-code-sandy-plover",
+    "x-claude-code-session-id",
+    "x-client-request-id",
+    "x-stainless-arch",
+    "x-stainless-lang",
+    "x-stainless-os",
+    "x-stainless-package-version",
+    "x-stainless-retry-count",
+    "x-stainless-runtime",
+    "x-stainless-runtime-version",
+    "x-stainless-timeout"
+  ],
+  "subagent_header_names": [
+    "accept",
+    "accept-encoding",
+    "anthropic-beta",
+    "anthropic-dangerous-direct-browser-access",
+    "anthropic-dispatch-id",
+    "anthropic-version",
+    "authorization",
+    "connection",
+    "content-length",
+    "content-type",
+    "host",
+    "user-agent",
+    "x-app",
+    "x-claude-1p-request-class",
+    "x-claude-code-agent-id",
+    "x-claude-code-agent-type",
+    "x-claude-code-prev-tool-durations",
+    "x-claude-code-prompt-id",
+    "x-claude-code-request-class",
+    "x-claude-code-sandy-plover",
+    "x-claude-code-session-id",
+    "x-client-request-id",
+    "x-stainless-arch",
+    "x-stainless-lang",
+    "x-stainless-os",
+    "x-stainless-package-version",
+    "x-stainless-retry-count",
+    "x-stainless-runtime",
+    "x-stainless-runtime-version",
+    "x-stainless-timeout"
+  ],
+  "names_only_a_subagent_sends": [
+    "x-claude-code-agent-id",
+    "x-claude-code-agent-type"
+  ],
+  "names_the_api_key_run_did_not_send": [
+    "accept-encoding",
+    "anthropic-dispatch-id",
+    "connection",
+    "x-claude-code-prev-tool-durations"
+  ],
+  "names_only_the_api_key_run_sent": [],
+  "model_reply_header_names": [
+    "accept-encoding",
+    "anthropic-organization-id",
+    "anthropic-ratelimit-unified-5h-reset",
+    "anthropic-ratelimit-unified-5h-status",
+    "anthropic-ratelimit-unified-5h-utilization",
+    "anthropic-ratelimit-unified-7d-reset",
+    "anthropic-ratelimit-unified-7d-status",
+    "anthropic-ratelimit-unified-7d-surpassed-threshold",
+    "anthropic-ratelimit-unified-7d-utilization",
+    "anthropic-ratelimit-unified-fallback-percentage",
+    "anthropic-ratelimit-unified-overage-disabled-reason",
+    "anthropic-ratelimit-unified-overage-status",
+    "anthropic-ratelimit-unified-representative-claim",
+    "anthropic-ratelimit-unified-reset",
+    "anthropic-ratelimit-unified-status",
+    "anthropic-workspace-id",
+    "cache-control",
+    "cf-cache-status",
+    "cf-ray",
+    "content-security-policy",
+    "content-type",
+    "date",
+    "request-id",
+    "server",
+    "server-timing",
+    "strict-transport-security",
+    "traceresponse",
+    "vary",
+    "x-robots-tag",
+    "x-tug-request-id"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/claude_cli/bootstrap",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 2
+    },
+    {
+      "method": "POST",
+      "path": "/api/claude_code/metrics",
+      "class": "pooled",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/claude_code/organizations/metrics_enabled",
+      "class": "pooled",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/claude_code/policy_limits",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 3
+    },
+    {
+      "method": "GET",
+      "path": "/api/claude_code/settings",
+      "class": "pooled",
+      "role": "main",
+      "status": 404,
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/claude_code_penguin_mode",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/directory/*",
+      "class": "pooled",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/eval/*",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 3
+    },
+    {
+      "method": "POST",
+      "path": "/api/event_logging/v2/batch",
+      "class": "telemetry",
+      "role": "main",
+      "status": 200,
+      "count": 4
+    },
+    {
+      "method": "GET",
+      "path": "/api/oauth/claude_cli/roles",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/oauth/organizations/*/marketplaces",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/oauth/organizations/*/plugins/*",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/oauth/organizations/*/skills/*",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/oauth/organizations/*/skills/*/download",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 13
+    },
+    {
+      "method": "GET",
+      "path": "/api/oauth/profile",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/organization/claude_code_first_token_date",
+      "class": "pooled",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/organizations/*/model_selector/cc",
+      "class": "pooled",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "GET",
+      "path": "/v1/mcp_servers",
+      "class": "client_credential",
+      "role": "main",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/messages",
+      "class": "completion",
+      "role": "main",
+      "status": 200,
+      "count": 6
+    },
+    {
+      "method": "POST",
+      "path": "/v1/messages",
+      "class": "completion",
+      "role": "subagent",
+      "status": 200,
+      "count": 4
+    }
+  ],
+  "tunnels_passed_through": [
+    "http-intake.logs.us5.datadoghq.com",
+    "mcp-proxy.anthropic.com",
+    "platform.claude.com"
+  ]
+}

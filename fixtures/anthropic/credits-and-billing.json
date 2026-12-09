@@ -1,0 +1,221 @@
+{
+  "source": "Synthetic Anthropic credits-required and billing refusal payloads and headers.",
+  "replies": [
+    {
+      "name": "family not in plan",
+      "source": "`refusal()` with the default headers of `withProxy`: a plan without Fable.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "x-should-retry",
+          "false"
+        ],
+        [
+          "request-id",
+          "req_test"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Usage credits are required for this model.\",\"details\":{\"error_code\":\"credits_required\",\"can_user_purchase_credits\":true,\"has_chargeable_saved_payment_method\":true,\"disabled_reason\":\"org_level_disabled\",\"exhausted_included_allowance\":false,\"model\":\"claude-fable-5-2\",\"model_display_name\":\"Fable\",\"notice\":{\"title\":\"Fable requires usage credits\",\"text\":\"Buy usage credits to keep using Fable or switch models to continue this chat.\",\"cta\":{\"copy\":\"Buy credits\",\"intent\":\"buy_credit\",\"redirect_hint\":null},\"is_dismissible\":true}}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "family allowance spent",
+      "source": "`refusal({ exhausted_included_allowance: true })`.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "x-should-retry",
+          "false"
+        ],
+        [
+          "request-id",
+          "req_test"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Usage credits are required for this model.\",\"details\":{\"error_code\":\"credits_required\",\"can_user_purchase_credits\":true,\"has_chargeable_saved_payment_method\":true,\"disabled_reason\":\"org_level_disabled\",\"exhausted_included_allowance\":true,\"model\":\"claude-fable-5-2\",\"model_display_name\":\"Fable\",\"notice\":{\"title\":\"Fable requires usage credits\",\"text\":\"Buy usage credits to keep using Fable or switch models to continue this chat.\",\"cta\":{\"copy\":\"Buy credits\",\"intent\":\"buy_credit\",\"redirect_hint\":null},\"is_dismissible\":true}}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "family not in plan, as a 403",
+      "source": "`creditsRequiredRefusal(403, refusal())`.",
+      "status": 403,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Usage credits are required for this model.\",\"details\":{\"error_code\":\"credits_required\",\"can_user_purchase_credits\":true,\"has_chargeable_saved_payment_method\":true,\"disabled_reason\":\"org_level_disabled\",\"exhausted_included_allowance\":false,\"model\":\"claude-fable-5-2\",\"model_display_name\":\"Fable\",\"notice\":{\"title\":\"Fable requires usage credits\",\"text\":\"Buy usage credits to keep using Fable or switch models to continue this chat.\",\"cta\":{\"copy\":\"Buy credits\",\"intent\":\"buy_credit\",\"redirect_hint\":null},\"is_dismissible\":true}}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "fast mode without the code",
+      "source": "`errorBody`, with the first test's headers.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "x-should-retry",
+          "false"
+        ],
+        [
+          "anthropic-ratelimit-unified-overage-disabled-reason",
+          "org_level_disabled"
+        ],
+        [
+          "anthropic-ratelimit-unified-reset",
+          "1793491200"
+        ],
+        [
+          "request-id",
+          "req_fast_mode"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Usage credits are required for fast mode.\"}}"
+    },
+    {
+      "name": "fast mode with the code",
+      "source": "`refusal({}, { message: 'Usage credits are required for fast mode.' })`, sent with `anthropic-ratelimit-unified-status: rejected`.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "anthropic-ratelimit-unified-status",
+          "rejected"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Usage credits are required for fast mode.\",\"details\":{\"error_code\":\"credits_required\",\"can_user_purchase_credits\":true,\"has_chargeable_saved_payment_method\":true,\"disabled_reason\":\"org_level_disabled\",\"exhausted_included_allowance\":false,\"model\":\"claude-fable-5-2\",\"model_display_name\":\"Fable\",\"notice\":{\"title\":\"Fable requires usage credits\",\"text\":\"Buy usage credits to keep using Fable or switch models to continue this chat.\",\"cta\":{\"copy\":\"Buy credits\",\"intent\":\"buy_credit\",\"redirect_hint\":null},\"is_dismissible\":true}}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "the exact sentence without the code",
+      "source": "`refusal({ error_code: undefined })`.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "anthropic-ratelimit-unified-status",
+          "rejected"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Usage credits are required for this model.\",\"details\":{\"can_user_purchase_credits\":true,\"has_chargeable_saved_payment_method\":true,\"disabled_reason\":\"org_level_disabled\",\"exhausted_included_allowance\":false,\"model\":\"claude-fable-5-2\",\"model_display_name\":\"Fable\",\"notice\":{\"title\":\"Fable requires usage credits\",\"text\":\"Buy usage credits to keep using Fable or switch models to continue this chat.\",\"cta\":{\"copy\":\"Buy credits\",\"intent\":\"buy_credit\",\"redirect_hint\":null},\"is_dismissible\":true}}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "another sentence without a model",
+      "source": "`refusal({ model: undefined }, { message: 'You must buy usage credits.' })`.",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "anthropic-ratelimit-unified-status",
+          "rejected"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"You must buy usage credits.\",\"details\":{\"error_code\":\"credits_required\",\"can_user_purchase_credits\":true,\"has_chargeable_saved_payment_method\":true,\"disabled_reason\":\"org_level_disabled\",\"exhausted_included_allowance\":false,\"model_display_name\":\"Fable\",\"notice\":{\"title\":\"Fable requires usage credits\",\"text\":\"Buy usage credits to keep using Fable or switch models to continue this chat.\",\"cta\":{\"copy\":\"Buy credits\",\"intent\":\"buy_credit\",\"redirect_hint\":null},\"is_dismissible\":true}}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "credits beat billing and a rejected window on a 402",
+      "source": "\"a 402 with credits_required beats billing and shared quota headers\".",
+      "status": 402,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "anthropic-ratelimit-unified-5h-status",
+          "rejected"
+        ],
+        [
+          "anthropic-ratelimit-unified-5h-utilization",
+          "1"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"billing_error\",\"message\":\"Usage credits are required for this model.\",\"details\":{\"error_code\":\"credits_required\",\"can_user_purchase_credits\":true,\"has_chargeable_saved_payment_method\":true,\"disabled_reason\":\"org_level_disabled\",\"exhausted_included_allowance\":false,\"model\":\"claude-fable-5-2\",\"model_display_name\":\"Fable\",\"notice\":{\"title\":\"Fable requires usage credits\",\"text\":\"Buy usage credits to keep using Fable or switch models to continue this chat.\",\"cta\":{\"copy\":\"Buy credits\",\"intent\":\"buy_credit\",\"redirect_hint\":null},\"is_dismissible\":true}}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "credits on a 429 with a rejected weekly window",
+      "source": "\"a credits 429 with a rejected shared window still takes the quota path\".",
+      "status": 429,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "x-should-retry",
+          "false"
+        ],
+        [
+          "retry-after",
+          "300"
+        ],
+        [
+          "anthropic-ratelimit-unified-7d-status",
+          "rejected"
+        ],
+        [
+          "anthropic-ratelimit-unified-7d-utilization",
+          "1"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Usage credits are required for this model.\",\"details\":{\"error_code\":\"credits_required\",\"can_user_purchase_credits\":true,\"has_chargeable_saved_payment_method\":true,\"disabled_reason\":\"org_level_disabled\",\"exhausted_included_allowance\":false,\"model\":\"claude-fable-5-2\",\"model_display_name\":\"Fable\",\"notice\":{\"title\":\"Fable requires usage credits\",\"text\":\"Buy usage credits to keep using Fable or switch models to continue this chat.\",\"cta\":{\"copy\":\"Buy credits\",\"intent\":\"buy_credit\",\"redirect_hint\":null},\"is_dismissible\":true}}},\"request_id\":\"req_test\"}"
+    },
+    {
+      "name": "billing refused",
+      "source": "The HTTP 402 case.",
+      "status": 402,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"billing_error\",\"message\":\"Billing is unavailable.\"}}"
+    },
+    {
+      "name": "credit balance too low",
+      "source": "`LOW_CREDIT`, the HTTP 400 case.",
+      "status": 400,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"}}"
+    },
+    {
+      "name": "an unrelated 400",
+      "source": "\"an unrelated HTTP 400 is relayed unchanged\".",
+      "status": 400,
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "x-diagnostic",
+          "preserved"
+        ]
+      ],
+      "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages: field required\"}}"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Rule r-101
+  Scope:    session 3f2a1b9c-0000-4000-8000-000000000001
+  When:     *fable*
+  Accounts: only work
+  On unav:  wait
+  Ends:     ends in 2h
+  Created:  10m ago

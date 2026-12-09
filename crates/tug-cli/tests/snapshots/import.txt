@@ -1,0 +1,4 @@
+Detected a Claude Max account.
+Added account "ada@example.com".
+Tug and Claude Code now share this login. The first of them to renew it signs the other out.
+Tug renews it in about 52m. To stop sharing, sign one of them in again: tug login, or claude /login

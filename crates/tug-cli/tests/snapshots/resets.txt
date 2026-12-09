@@ -1,0 +1,8 @@
+Auto-redeem: on
+Codex 24h:   1 redeemed
+Claude hold: active for 45m
+work (anthropic)
+  last read 5m ago
+  grant-wk-1  [weekly]  2 left/3  expires in 10d
+alt (codex)  auto-redeem armed
+  not read yet (fetch with: tug resets read alt)

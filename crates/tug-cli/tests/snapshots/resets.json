@@ -1,0 +1,69 @@
+{
+  "auto_redeem_resets": true,
+  "codex_policy": {
+    "min_days_to_reset": 2.0,
+    "max_share": 0.5,
+    "max_per_day": 2
+  },
+  "codex_redeemed_last_24h": 1,
+  "claude_fleet_hold_until": "2026-11-28T10:15:00.000Z",
+  "codex_fleet_hold_until": null,
+  "accounts": [
+    {
+      "account": {
+        "id": 1795858200001,
+        "name": "work"
+      },
+      "provider": "anthropic",
+      "details": {
+        "provider": "anthropic",
+        "error": null,
+        "seen_at": "2026-11-28T09:25:00.000Z",
+        "stale": false,
+        "retry_at": null,
+        "ineligible_reason": null,
+        "at_limit": true,
+        "exhausted": [
+          "seven_day"
+        ],
+        "cooldown_until": null,
+        "weekly_resets_at": "2026-12-01T09:30:00.000Z",
+        "fleet_hold_until": "2026-11-28T10:15:00.000Z",
+        "grants": [
+          {
+            "id": "grant-wk-1",
+            "kind": "weekly",
+            "label": "Weekly reset",
+            "resets_left": 2,
+            "resets_total": 3,
+            "clears": [
+              "seven_day"
+            ],
+            "ends_at": "2026-12-08T09:30:00.000Z",
+            "next": true,
+            "blocked": null,
+            "warnings": []
+          }
+        ]
+      },
+      "readable_at": null,
+      "standing": null
+    },
+    {
+      "account": {
+        "id": 1795858200003,
+        "name": "alt"
+      },
+      "provider": "codex",
+      "details": null,
+      "readable_at": null,
+      "standing": {
+        "armed": true,
+        "exempt_reason": null,
+        "credit_value_weeks": 0.6,
+        "days_to_reset": 4.2
+      }
+    }
+  ],
+  "last_event": "7f3a09c2:4812"
+}

@@ -1,0 +1,5 @@
+r-101  session 3f2a1b9c-0000-4000-8000-000000000001 | when *fable* | only work  (ends in 2h)
+r-102  session 3f2a1b9c-0000-4000-8000-000000000001 | when *fable* | reserve work (*fable*) [permanent]
+standing:fable-pool  standing fable-pool | when *fable* | only work | -> work
+standing:block-haiku  standing block-haiku | model never *haiku*
+standing:haiku-route  standing haiku-route | when *haiku* | only spare | [shadowed]

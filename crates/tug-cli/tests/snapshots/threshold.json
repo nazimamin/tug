@@ -1,0 +1,37 @@
+{
+  "file": {
+    "path": "/Users/ada/.config/tug/config.toml",
+    "exists": true,
+    "fault": null,
+    "restart_needed": []
+  },
+  "pool": {
+    "switch_threshold": {
+      "default": 0.98,
+      "unified7d": 0.9
+    },
+    "hold_seconds": 0,
+    "prefer_soonest_weekly_reset": false,
+    "switch_on_session_reset": true,
+    "advisor_eligibility": "strict",
+    "max_held": 256,
+    "quota_probe_seconds": 0,
+    "probe_disabled_accounts": false,
+    "compact_before_switch": null,
+    "distribute_sessions": "off",
+    "persist_session_affinity": false,
+    "adaptive_distribution": null,
+    "expiry_routing": null,
+    "warmup_seconds": 0,
+    "warmup_schedule": null,
+    "auto_redeem_resets": false,
+    "codex_redeem_policy": null,
+    "session_advice": null
+  },
+  "proxy": null,
+  "control": null,
+  "display": null,
+  "sx": null,
+  "sources": {},
+  "last_event": "7f3a09c2:4812"
+}

@@ -1,0 +1,29 @@
+[package]
+name = "tug-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# A consumer's client: it depends on the protocol and on no other crate of
+# ours, and never on the core, the proxy or the store.
+[dependencies]
+tug-protocol = { path = "../tug-protocol" }
+bytes.workspace = true
+http-body-util.workspace = true
+hyper = { workspace = true, features = ["client", "http1"] }
+hyper-util = { workspace = true, features = ["tokio"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "time"] }
+
+[dev-dependencies]
+hyper = { workspace = true, features = ["server", "http1"] }
+tempfile.workspace = true
+# `clock_held`, for the tests that time a wait across the socket. The test
+# kit without its `server` feature reaches no crate of ours.
+tug-testkit = { path = "../tug-testkit" }
+tokio = { workspace = true, features = ["io-util", "rt", "test-util"] }
+
+[lints]
+workspace = true

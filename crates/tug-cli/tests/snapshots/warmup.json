@@ -1,0 +1,53 @@
+{
+  "enabled": true,
+  "mode": "rolling",
+  "interval_seconds": 0,
+  "schedule": {
+    "mode": "rolling",
+    "reset_time": "14:00",
+    "timezone": "UTC",
+    "anchor_reset_at": "2026-11-28T14:00:00.000Z"
+  },
+  "resolved": {
+    "mode": "rolling",
+    "timezone": "UTC",
+    "reset_time": "14:00",
+    "warmup_time": null,
+    "anchor_reset_at": "2026-11-28T14:00:00.000Z",
+    "anchor_reset_time": "2026-11-28T14:00:00.000Z",
+    "cadence_seconds": 18000,
+    "window_seconds": 18000,
+    "near_reset_tolerance_seconds": 120,
+    "post_reset_buffer_seconds": 10,
+    "next_warmup_at": "2026-11-28T11:30:00.000Z",
+    "next_target_reset_at": "2026-11-28T16:30:00.000Z"
+  },
+  "running": false,
+  "last_run_started_at": "2026-11-28T06:30:00.000Z",
+  "last_run_finished_at": "2026-11-28T06:30:04.000Z",
+  "next_run_at": "2026-11-28T11:30:00.000Z",
+  "accounts": [
+    {
+      "account": {
+        "id": 1795858200001,
+        "name": "work"
+      },
+      "status": "ok",
+      "last_warmed_at": "2026-11-28T06:30:04.000Z",
+      "started_at": "2026-11-28T06:30:00.000Z",
+      "duration_ms": 3420,
+      "error": null
+    },
+    {
+      "account": {
+        "id": 1795858200003,
+        "name": "alt"
+      },
+      "status": "not_applicable",
+      "last_warmed_at": null,
+      "started_at": null,
+      "duration_ms": null,
+      "error": null
+    }
+  ]
+}

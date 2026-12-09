@@ -1,0 +1,6 @@
+work  [claude · default_claude_max_20x]
+  5h 52% (2h13m) | 7d 88.5% (3d4h) | fable 100% (3d4h)
+gpt  [codex · plus]
+  5h 25% (3h) | 7d 40% (5d) | GPT-5.3-Codex-Spark 62% (4d)
+
+Pool: 5h 52% used (1 account, weight 20) | 7d 88.5% used (1 account, weight 20)

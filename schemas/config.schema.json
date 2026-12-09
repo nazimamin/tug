@@ -1,0 +1,2308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tug Configuration",
+  "description": "Top-level `config.toml` settings file for Tug.",
+  "type": "object",
+  "properties": {
+    "accounts": {
+      "description": "Per-account overrides keyed by account name.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/AccountSchema"
+      },
+      "default": null
+    },
+    "control": {
+      "description": "Optional TCP control API and static web dashboard listener (off by default).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ControlSchema"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "display": {
+      "description": "Terminal dashboard presentation settings.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DisplaySchema"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "pool": {
+      "description": "Pool rotation, hold, storm-ramp, and retention settings.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PoolSchema"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "profiles": {
+      "description": "Reusable named rule profiles (`tug claude --profile <name>`).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/ProfileSchema"
+      },
+      "default": null
+    },
+    "proxy": {
+      "description": "Local HTTP/CONNECT proxy listener, privacy, remote auth, logging, timeout, and title settings.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProxySchema"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "rules": {
+      "description": "Standing pool routing and model-blocklist rules (`[[rules]]`).",
+      "type": [
+        "array",
+        "null"
+      ],
+      "default": null,
+      "items": {
+        "$ref": "#/$defs/StandingRuleSchema"
+      }
+    },
+    "sx": {
+      "description": "Optional `sx.org` residential proxy settings.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SxSchema"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "test": {
+      "description": "Test-only overrides (refused unless `testing = true`).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TestSchema"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "testing": {
+      "description": "Enables the `[test]` table. Must be `true` whenever `[test]` contains keys.",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": null
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "AccountChoiceSchema": {
+      "description": "`accounts` selection inside a profile or standing rule.",
+      "type": "object",
+      "properties": {
+        "only": {
+          "description": "Hard pin or standing route: restrict matching requests to these accounts.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "prefer": {
+          "description": "Soft pin: prefer these accounts in order before other pool accounts.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "AccountSchema": {
+      "description": "`[accounts.<name>]` table.",
+      "type": "object",
+      "properties": {
+        "allow_extra_usage": {
+          "description": "Allow paid extra-usage fallback when no included quota remains (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "allowed_models": {
+          "description": "Per-account model allowlist patterns. When non-empty, this account only\nserves requests whose model matches at least one pattern.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "auto_redeem_reset": {
+          "description": "Allow automatic reset redemption to spend this account's banked resets (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "credit": {
+          "description": "Prepaid API credit tracking settings (direct Anthropic API-key accounts with no `upstream` only).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreditSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "display_order": {
+          "description": "Optional TUI display order within the account's provider pane.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "ends_at": {
+          "description": "When the operator expects this account to end (ranking only).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EndsAtSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "import_from": {
+          "description": "External credentials file path (`~/.claude/.credentials.json` or `~/.codex/auth.json`) synced automatically into this account.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_spend": {
+          "description": "Hard monthly extra-usage spend cap in major currency units (`>= 0`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "max_usage": {
+          "description": "Hard per-bucket usage cap (`>= 0`, or per-bucket table).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MaxUsageSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message_threads": {
+          "description": "Whether this account's custom upstream preserves Anthropic message-thread state (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "model_map": {
+          "description": "Exact requested-to-upstream model ID rewrite map.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "models": {
+          "description": "Deprecated per-account model patterns (prefer `[[rules]]`).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "prefer_extra_usage": {
+          "description": "Prefer extra usage on this account ahead of metered API capacity (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "priority": {
+          "description": "Account priority: lower values are preferred first (default `0`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "routing": {
+          "description": "Per-account egress proxy URL (`http://`, `socks4://`, `socks4a://`, `socks5://`, or `socks5h://`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strip_request_fields": {
+          "description": "Request body fields to drop (`field`, `cache_control.<subfield>`, or `content.<block_type>`).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "switch_threshold": {
+          "description": "Per-account switch threshold override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SwitchThresholdSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upstream": {
+          "description": "Optional per-account custom Anthropic-compatible upstream base URL.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "AccountSortSchema": {
+      "description": "Account sort mode in the terminal dashboard.",
+      "oneOf": [
+        {
+          "description": "Arranged display order (`accounts.<name>.display_order`, then store order).",
+          "type": "string",
+          "const": "arranged"
+        },
+        {
+          "description": "Soonest 5-hour session reset first.",
+          "type": "string",
+          "const": "session-reset"
+        },
+        {
+          "description": "Soonest shared weekly reset first.",
+          "type": "string",
+          "const": "weekly-reset"
+        },
+        {
+          "description": "Soonest Sonnet weekly reset first.",
+          "type": "string",
+          "const": "sonnet-reset"
+        },
+        {
+          "description": "Soonest Fable weekly reset first.",
+          "type": "string",
+          "const": "fable-reset"
+        }
+      ]
+    },
+    "AdaptiveDistributionSchema": {
+      "description": "`[pool.adaptive_distribution]` tuning parameters (validated at startup).",
+      "type": "object",
+      "properties": {
+        "burn_alpha": {
+          "description": "EWMA smoothing weight for burn-rate updates in `(0, 1]` (default `0.3`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "burn_window_ms": {
+          "description": "Measurement window for one burn-rate sample in ms (`1..=2147483647`, default `300000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "conc_backoff": {
+          "description": "EWMA backoff weight on rate-limit throttle in `(0, 1]` (default `0.5`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "conc_backoff_to": {
+          "description": "Target fraction of throttling load on backoff in `(0, 1]` (default `0.75`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "conc_growth": {
+          "description": "EWMA growth weight on clean completion at cap in `(0, 1]` (default `0.05`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "five_hour_soft_margin": {
+          "description": "Soft margin below 5-hour cap/1.0 in `[0, 1]` holding new placements off (default `0`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "initial_burn_rate": {
+          "description": "Cold-start burn rate in utilization per ms (`>= 0`, default `0.05 / 3600000`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "initial_conc_cap": {
+          "description": "Cold-start concurrency cap (`> 0`, default `6`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "lookahead_ms": {
+          "description": "Burn-rate projection horizon for taper reserve in ms (`1..=2147483647`, default `1800000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "max_burn_boost": {
+          "description": "Upper bound on burn-down boost (`>= 1`, default `4`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "max_conc_cap": {
+          "description": "Maximum learned concurrency cap (`> 0`, default `64`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "max_reserve": {
+          "description": "Ceiling on taper reserve in `[0, 1]` (default `0.2`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "max_sample_age_ms": {
+          "description": "Maximum gap between burn-rate readings before rebaselining in ms (`1..=2147483647`, default `900000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "min_conc_cap": {
+          "description": "Minimum learned concurrency cap (`> 0`, default `1`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "min_reserve": {
+          "description": "Floor on taper reserve in `[0, 1]` (default `0.01`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "pressure_five_hour": {
+          "description": "Scale pressure placement score by remaining 5-hour headroom (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "scoring": {
+          "description": "Placement scoring strategy (`\"burndown\"` or `\"pressure\"`, default `\"burndown\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AdaptiveScoringSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "AdaptiveScoringSchema": {
+      "description": "Adaptive placement scoring mode.",
+      "oneOf": [
+        {
+          "description": "Concentrate onto accounts with the least remaining weighted headroom (default).",
+          "type": "string",
+          "const": "burndown"
+        },
+        {
+          "description": "Place new conversations proportionally to expiry pressure.",
+          "type": "string",
+          "const": "pressure"
+        }
+      ]
+    },
+    "AdvisorEligibilitySchema": {
+      "description": "How an advisor request treats accounts missing advisor eligibility.",
+      "oneOf": [
+        {
+          "description": "Require advisor-eligible accounts only.",
+          "type": "string",
+          "const": "strict"
+        },
+        {
+          "description": "Prefer advisor-eligible accounts, falling back if none are available.",
+          "type": "string",
+          "const": "prefer"
+        }
+      ]
+    },
+    "BucketSchema": {
+      "description": "Weekly quota bucket override on a standing rule.",
+      "oneOf": [
+        {
+          "description": "Fable weekly quota bucket.",
+          "type": "string",
+          "const": "unified7d_fable"
+        },
+        {
+          "description": "Sonnet weekly quota bucket.",
+          "type": "string",
+          "const": "unified7d_sonnet"
+        },
+        {
+          "description": "Shared weekly quota bucket.",
+          "type": "string",
+          "const": "unified7d"
+        }
+      ]
+    },
+    "CliProxyApiSchema": {
+      "description": "Mode for the CLIProxyAPI-compatible usage API (`proxy.cliproxy_api`).",
+      "oneOf": [
+        {
+          "description": "Off (default).",
+          "type": "string",
+          "const": "off"
+        },
+        {
+          "description": "Read-only observed quota synthesis under `/v0/management/*`.",
+          "type": "string",
+          "const": "read"
+        }
+      ]
+    },
+    "ClientKeySchema": {
+      "description": "One named client key entry in `[[proxy.client_keys]]`.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "Secret key value presented by the client.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Display name for usage attribution and weekly limit tracking (1..=64 chars).",
+          "type": "string"
+        },
+        "scope": {
+          "description": "Access scope (`\"full\"`, `\"read\"`, or `\"inference\"`, default `\"full\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClientKeyScopeSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weekly_usd": {
+          "description": "Optional weekly USD spending limit (`>= 0.01`, resets Monday 00:00 UTC).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "key"
+      ]
+    },
+    "ClientKeyScopeSchema": {
+      "description": "Client key access scope (`\"full\"`, `\"read\"`, or `\"inference\"`).",
+      "oneOf": [
+        {
+          "description": "Proxy inference, read control API, CLIProxyAPI, and operational actions (default).",
+          "type": "string",
+          "const": "full"
+        },
+        {
+          "description": "Proxy inference, read-only control API, and CLIProxyAPI.",
+          "type": "string",
+          "const": "read"
+        },
+        {
+          "description": "Proxy inference forwarding only.",
+          "type": "string",
+          "const": "inference"
+        }
+      ]
+    },
+    "ClientModeSchema": {
+      "description": "Default client wiring mode for `tug claude`, `tug codex`, and `tug env`.",
+      "oneOf": [
+        {
+          "description": "Intercept provider hosts over HTTPS CONNECT with Tug's local CA.",
+          "type": "string",
+          "const": "mitm"
+        },
+        {
+          "description": "Point the client base URL directly at the local HTTP proxy.",
+          "type": "string",
+          "const": "base-url"
+        }
+      ]
+    },
+    "CompactBeforeSwitchSchema": {
+      "description": "`pool.compact_before_switch` setting: boolean or table of tuning parameters.",
+      "anyOf": [
+        {
+          "description": "Enable (`true`) or disable (`false`) with default parameters.",
+          "type": "boolean"
+        },
+        {
+          "description": "Fine-grained compaction trigger parameters.",
+          "$ref": "#/$defs/CompactBeforeSwitchTableSchema"
+        }
+      ]
+    },
+    "CompactBeforeSwitchTableSchema": {
+      "description": "`[pool.compact_before_switch]` table.",
+      "type": "object",
+      "properties": {
+        "cooldown_seconds": {
+          "description": "Per-conversation cooldown in seconds (`1..=2147483647`, default `1800`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "enabled": {
+          "description": "Enable or disable compaction before switch (defaults to `true` when table is written).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "margin": {
+          "description": "Margin below switch threshold in `(0, 1)` (default `0.04`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "min_body_bytes": {
+          "description": "Minimum request body size in bytes (`1..=2147483647`, default `400000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "ControlSchema": {
+      "description": "`[control]` table: optional TCP control API and static web dashboard listener.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Enable the TCP control listener (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "host": {
+          "description": "Bind IP address (default `\"127.0.0.1\"`). Non-loopback addresses require `proxy.api_key` or `proxy.client_keys`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "description": "TCP port (`0..=65535`, `0` chooses an ephemeral port, default `3458`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "CreditSchema": {
+      "description": "API credit / pay-as-you-go spend settings (`[accounts.<name>.credit]`).",
+      "type": "object",
+      "properties": {
+        "admin_key": {
+          "description": "Optional Anthropic Admin API key (`sk-ant-admin...`) for authoritative cost-report reads.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "description": "Optional positive monthly credit allowance in USD (e.g. `200` for `$200.00`).\nOmit to track monthly cycle spend in pay-as-you-go mode without a cap.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "currency": {
+          "description": "Currency code (`\"USD\"`, default `\"USD\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cycle_start": {
+          "description": "Optional anchor date (`YYYY-MM-DD`) whose day of month sets when the cycle\nrenews at 00:00 UTC (defaults to the 1st of each UTC month).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "refresh_minutes": {
+          "description": "Admin Cost Report refresh interval in minutes (`1..=1440`, default `15`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "workspace_id": {
+          "description": "Optional workspace scope for Admin Cost Report filtering: `\"auto\"` (use\nthe workspace ID captured from this account's API responses), `\"default\"`\n(organization Default Workspace), or an explicit workspace ID (`wrkspc_...`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "DisplaySchema": {
+      "description": "`[display]` table.",
+      "type": "object",
+      "properties": {
+        "account_sort": {
+          "description": "How accounts sort inside each TUI provider pane (default `\"arranged\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccountSortSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quota_bar_percent": {
+          "description": "Show percentage alongside reset time inside quota bars when width fits (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "quota_bar_stretch": {
+          "description": "Stretch a single-window quota bar across both bar columns (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "DistributeSessionsSchema": {
+      "description": "`pool.distribute_sessions` setting: string mode or boolean alias.",
+      "anyOf": [
+        {
+          "description": "Mode name (`\"off\"`, `\"even\"`, `\"adaptive\"`, or `\"load\"`).",
+          "$ref": "#/$defs/DistributionModeSchema"
+        },
+        {
+          "description": "Boolean alias (`true` = `\"even\"`, `false` = `\"off\"`).",
+          "type": "boolean"
+        }
+      ]
+    },
+    "DistributionModeSchema": {
+      "description": "Session-distribution strategy name.",
+      "oneOf": [
+        {
+          "description": "Follow the single pool cursor (default).",
+          "type": "string",
+          "const": "off"
+        },
+        {
+          "description": "Spread new conversations by active session count.",
+          "type": "string",
+          "const": "even"
+        },
+        {
+          "description": "Score candidates by remaining credit, burn-rate taper, and learned concurrency.",
+          "type": "string",
+          "const": "adaptive"
+        },
+        {
+          "description": "Spread new conversations by 10-minute routed request count.",
+          "type": "string",
+          "const": "load"
+        }
+      ]
+    },
+    "EndsAtSchema": {
+      "description": "Account end time: an ISO 8601 date/date-time string or positive epoch milliseconds.",
+      "anyOf": [
+        {
+          "description": "ISO 8601 date (`YYYY-MM-DD`, local midnight) or date-time string.",
+          "type": "string"
+        },
+        {
+          "description": "Positive epoch milliseconds (`1..=8640000000000000`).",
+          "type": "integer",
+          "format": "int64"
+        }
+      ]
+    },
+    "EventLoggingSchema": {
+      "description": "Handling of Claude Code telemetry event-logging requests.",
+      "oneOf": [
+        {
+          "description": "Forward telemetry and hide it from activity and usage.",
+          "type": "string",
+          "const": "hide"
+        },
+        {
+          "description": "Answer locally without forwarding upstream.",
+          "type": "string",
+          "const": "block"
+        },
+        {
+          "description": "Forward telemetry and display it like regular traffic.",
+          "type": "string",
+          "const": "show"
+        }
+      ]
+    },
+    "ExpiryRoutingSchema": {
+      "description": "`[pool.expiry_routing]` weekly pressure banding, rollover preemption, and reclaim settings.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Enable weekly expiry-pressure banding and tiebreaking (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "preempt": {
+          "description": "Preempt sticky cursor and session pins when their governing weekly window rolls over (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reclaim_across_organizations": {
+          "description": "Allow reclaim to move conversations across different organizations (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reclaim_hours": {
+          "description": "Reclaim window in hours to pull out-of-band pinned conversations toward expiring quota (`0` = off, default `0`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "tolerance": {
+          "description": "Pressure ratio tolerance from the top candidate (`>= 0`, values below `1` clamp to `1`, default `1.5`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LogLevelSchema": {
+      "description": "Detail level for opt-in per-request logging (`proxy.log_level`).",
+      "oneOf": [
+        {
+          "description": "Do not write request log files.",
+          "type": "string",
+          "const": "off"
+        },
+        {
+          "description": "Write metadata and redacted headers only.",
+          "type": "string",
+          "const": "headers"
+        },
+        {
+          "description": "Write metadata, redacted headers, and capped bodies (default).",
+          "type": "string",
+          "const": "body"
+        }
+      ]
+    },
+    "MaxUsageSchema": {
+      "description": "A hard usage cap (`>= 0`), or a per-bucket table of caps.",
+      "anyOf": [
+        {
+          "description": "One cap applying to every quota bucket (`0` stops immediately, values above `1` cap overage).",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "Per-bucket usage caps with an optional `default` fallback.",
+          "$ref": "#/$defs/MaxUsageTableSchema"
+        }
+      ]
+    },
+    "MaxUsageTableSchema": {
+      "description": "Per-bucket hard usage caps.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "Fallback cap for buckets not listed individually.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "requests": {
+          "description": "Cap for API-key request rate limits.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "tokens": {
+          "description": "Cap for API-key token rate limits.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified5h": {
+          "description": "Cap for the 5-hour session window.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified7d": {
+          "description": "Cap for the shared 7-day weekly window.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified7d_fable": {
+          "description": "Cap for the Fable 7-day weekly window.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified7d_sonnet": {
+          "description": "Cap for the Sonnet 7-day weekly window.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ModelChoiceSchema": {
+      "description": "`model` constraint inside a profile or standing rule.",
+      "type": "object",
+      "properties": {
+        "never": {
+          "description": "Block matching models.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "only": {
+          "description": "Allow only matching models (requires `when.provider` on standing rules).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "OnUnavailableSchema": {
+      "description": "Behavior when selected accounts are unavailable.",
+      "oneOf": [
+        {
+          "description": "Fail immediately.",
+          "type": "string",
+          "const": "fail"
+        },
+        {
+          "description": "Fall back to the rest of the pool (soft pins and reservations only).",
+          "type": "string",
+          "const": "pool"
+        },
+        {
+          "description": "Hold until an eligible account becomes available.",
+          "type": "string",
+          "const": "wait"
+        }
+      ]
+    },
+    "PoolSchema": {
+      "description": "`[pool]` table.",
+      "type": "object",
+      "properties": {
+        "adaptive_distribution": {
+          "description": "Tuning parameters for `distribute_sessions = \"adaptive\"` (startup-only).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AdaptiveDistributionSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "advisor_eligibility": {
+          "description": "Advisor eligibility policy (`\"strict\"` or `\"prefer\"`, default `\"strict\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AdvisorEligibilitySchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "auto_redeem_max_per_day": {
+          "description": "Maximum automatic Codex reset redemptions in any rolling 24-hour window (`0` = off, default `0`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "auto_redeem_max_share": {
+          "description": "Maximum fraction of one UTC-day Codex reset cohort that may be redeemed in `(0, 1]` (default `1`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "auto_redeem_min_days_to_reset": {
+          "description": "Minimum days left until natural weekly reset before Codex auto-redeem spends a credit (`>= 0`, default `0`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "auto_redeem_resets": {
+          "description": "Fleet opt-in to spend banked usage-limit resets when the pool runs dry (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "compact_before_switch": {
+          "description": "Prompt long conversations to compact on the cached account shortly before switching (default `false`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CompactBeforeSwitchSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision_retention_days": {
+          "description": "Days to retain routing decision records in `state.db` (`1..=3650`, default `14`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "maximum": 3650,
+          "minimum": 1
+        },
+        "distribute_sessions": {
+          "description": "Session-distribution strategy (`\"off\"`, `\"even\"`, `\"adaptive\"`, `\"load\"`, or boolean, default `\"off\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DistributeSessionsSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expiry_routing": {
+          "description": "Weekly expiry-pressure banding, rollover preemption, and reclaim settings.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExpiryRoutingSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hold_seconds": {
+          "description": "Seconds to hold requests when all accounts are resting (`0..=2147423`, default `0`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "maximum": 2147423,
+          "minimum": 0
+        },
+        "max_held": {
+          "description": "Maximum concurrent held requests (`1..=4294967295`, default `256`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 1
+        },
+        "persist_session_affinity": {
+          "description": "Persist conversation affinity pins, rollover baselines, and 10-minute load counts in SQLite (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "prefer_soonest_weekly_reset": {
+          "description": "Prefer the account whose weekly window resets soonest (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "probe_disabled_accounts": {
+          "description": "Whether the periodic quota probe also polls disabled accounts (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "quota_probe_seconds": {
+          "description": "Periodic zero-spend quota probe interval in seconds (`0` = off, or `30..=604800`, default `300`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "maximum": 604800,
+          "minimum": 0
+        },
+        "reservation_idle_seconds": {
+          "description": "Idle timeout in seconds for session reservations (`1..=2147483647`, default `7200`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "rule_idle_days": {
+          "description": "Idle days before pruning inactive session rules (`1..=3650`, default `7`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "maximum": 3650,
+          "minimum": 1
+        },
+        "session_advice": {
+          "description": "Session move advice settings (`statusline`, Stop hook, `/switch`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SessionAdviceSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storm_ramp": {
+          "description": "Concurrency ramp settings after a reset.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StormRampSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "switch_on_session_reset": {
+          "description": "Switch current account when another account's 5-hour window resets (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "switch_threshold": {
+          "description": "Quota utilization ratio above which Tug rotates to another account (default `0.98`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SwitchThresholdSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage_retention_days": {
+          "description": "Days to retain raw usage ledger rows in `state.db` (`1..=3650`, default `90`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "maximum": 3650,
+          "minimum": 1
+        },
+        "warmup_schedule": {
+          "description": "Daily `reset` or 5-hour `rolling` keep-warm schedule.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WarmupScheduleSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warmup_seconds": {
+          "description": "Interval keep-warm cadence in seconds (`0` = off, or `60..=604800`, default `0`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "maximum": 604800,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProfileSchema": {
+      "description": "`[profiles.<name>]` table.",
+      "type": "object",
+      "properties": {
+        "accounts": {
+          "description": "Account preference or restriction.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccountChoiceSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "for": {
+          "description": "Time limit such as `\"2h\"`, `\"30m\"`, or `\"7d\"`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model allowlist or blocklist.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelChoiceSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "on_unavailable": {
+          "description": "Unavailable-account behavior (`\"fail\"`, `\"pool\"`, or `\"wait\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OnUnavailableSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reserve": {
+          "description": "Shared profile account reservation.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReserveSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "until": {
+          "description": "Explicit ending policy (`\"exit\"` or `\"cleared\"`, default `\"exit\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileUntilSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "when": {
+          "description": "Request filter (`provider` and/or `models`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhenSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProfileUntilSchema": {
+      "description": "Lifetime trigger for a profile launch.",
+      "oneOf": [
+        {
+          "description": "End when the launched client exits (default).",
+          "type": "string",
+          "const": "exit"
+        },
+        {
+          "description": "Persist until explicitly cleared.",
+          "type": "string",
+          "const": "cleared"
+        }
+      ]
+    },
+    "ProviderSchema": {
+      "description": "Provider filter value.",
+      "oneOf": [
+        {
+          "description": "Anthropic Claude subscription accounts.",
+          "type": "string",
+          "const": "anthropic"
+        },
+        {
+          "description": "OpenAI Codex subscription accounts.",
+          "type": "string",
+          "const": "codex"
+        }
+      ]
+    },
+    "ProxySchema": {
+      "description": "`[proxy]` table.",
+      "type": "object",
+      "properties": {
+        "api_key": {
+          "description": "Optional operator key authenticating remote proxy and TCP control clients.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "client_keys": {
+          "description": "Named scoped client keys with optional weekly USD spend limits.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ClientKeySchema"
+          }
+        },
+        "cliproxy_api": {
+          "description": "CLIProxyAPI-compatible read-only usage API mode (`\"off\"` or `\"read\"`, default `\"off\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CliProxyApiSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default_client_mode": {
+          "description": "Default client wiring mode (`\"mitm\"` or `\"base-url\"`, default `\"mitm\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClientModeSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "drain_timeout_seconds": {
+          "description": "Seconds to drain in-flight requests on `SIGTERM` / `SIGINT` / `SIGHUP` (`0` = off, up to `86400`, default `0`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "event_logging": {
+          "description": "Telemetry event-logging mode (`\"hide\"`, `\"block\"`, or `\"show\"`, default `\"hide\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventLoggingSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "forward_cookies": {
+          "description": "Forward `cookie`/`set-cookie` headers across pooled requests (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "host": {
+          "description": "Bind IP address (default `\"127.0.0.1\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "http1_only": {
+          "description": "Restrict intercepted TLS connections to HTTP/1.1 ALPN (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "log_dir": {
+          "description": "Optional folder for per-request `.log` files (off by default).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "log_level": {
+          "description": "Detail written to per-request log files (`\"off\"`, `\"headers\"`, or `\"body\"`, default `\"body\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LogLevelSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "log_max_body_bytes": {
+          "description": "Per-direction request log body cap in bytes (`0` = unlimited, default `262144`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "log_retention_hours": {
+          "description": "Hours before expired request logs are removed (`0` = keep forever, default `72`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "max_body_bytes": {
+          "description": "Maximum request body size in bytes (`0` for unlimited, default `67108864`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "message_threads": {
+          "description": "Whether a custom global `proxy.upstream` preserves Anthropic message-thread state (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "no_proxy": {
+          "description": "Comma-separated hostnames or domain suffixes that bypass `proxy.upstream_proxy`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pool_quota_headers": {
+          "description": "Rewrite unified rate-limit headers on unpinned `< 400` replies to pool-wide headroom (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "port": {
+          "description": "Proxy TCP port (`0..=65535`, `0` chooses an ephemeral port, default `3457`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "session_titles": {
+          "description": "Session title discovery and display width settings.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SessionTitlesSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "strip_org_header": {
+          "description": "Strip provider organization identifier headers on client replies (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "strip_overage_headers": {
+          "description": "Strip overage and upgrade-path rate-limit headers on client replies (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "synthesize_quota_headers": {
+          "description": "Synthesize unified rate-limit headers from probed third-party backend windows when absent (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "terminal_only": {
+          "description": "Never MITM-intercept the Codex host so desktop apps pass through untouched (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "trust_loopback": {
+          "description": "Exempt unforwarded loopback requests from key authentication (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "upstream": {
+          "description": "Optional global custom Anthropic upstream base URL (with optional path prefix).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upstream_body_timeout_ms": {
+          "description": "Upstream response-body idle timeout in milliseconds (`1..=2147483647`, default `120000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "upstream_headers_timeout_ms": {
+          "description": "Upstream response-headers timeout in milliseconds (`1..=2147483647`, default `120000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "upstream_max_queue": {
+          "description": "Maximum requests queued for an upstream connection (`0` for no queue, default `64`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "upstream_max_sockets": {
+          "description": "Maximum concurrent upstream connections per origin (`1..=4294967295`, default `256`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 1
+        },
+        "upstream_proxy": {
+          "description": "Fleet HTTP `CONNECT` proxy URL (`http://[user:pass@]host[:port]`), or `false` to disable env fallback.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UpstreamProxySchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upstream_queue_timeout_ms": {
+          "description": "Upstream admission queue timeout in milliseconds (`1..=2147483647`, default `5000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "usage_dimensions": {
+          "description": "Custom request headers tracked for usage attribution and stripped upstream.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/UsageDimensionSchema"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReserveOthersSchema": {
+      "description": "Other-session policy on a reservation.",
+      "oneOf": [
+        {
+          "description": "Other sessions never use the reserved account for the reserved models.",
+          "type": "string",
+          "const": "never"
+        },
+        {
+          "description": "Other sessions may overflow onto the reserved account only if no other account can serve.",
+          "type": "string",
+          "const": "overflow"
+        }
+      ]
+    },
+    "ReserveSchema": {
+      "description": "`reserve` block inside `[profiles.<name>]`.",
+      "type": "object",
+      "properties": {
+        "account": {
+          "description": "Account name reserved by this profile.",
+          "type": "string"
+        },
+        "models": {
+          "description": "Model patterns covered by the reservation (defaults to `when.models` or whole account).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "others": {
+          "description": "Policy for other sessions (`\"never\"` or `\"overflow\"`, default `\"never\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReserveOthersSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "permanent": {
+          "description": "Keep the reservation active even with zero running launches (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "account"
+      ]
+    },
+    "RouteColorSchema": {
+      "description": "Standing rule display color in the terminal dashboard.",
+      "oneOf": [
+        {
+          "description": "Red marker tint.",
+          "type": "string",
+          "const": "red"
+        },
+        {
+          "description": "Green marker tint.",
+          "type": "string",
+          "const": "green"
+        },
+        {
+          "description": "Yellow marker tint.",
+          "type": "string",
+          "const": "yellow"
+        },
+        {
+          "description": "Blue marker tint.",
+          "type": "string",
+          "const": "blue"
+        },
+        {
+          "description": "Magenta marker tint.",
+          "type": "string",
+          "const": "magenta"
+        },
+        {
+          "description": "Cyan marker tint.",
+          "type": "string",
+          "const": "cyan"
+        }
+      ]
+    },
+    "SessionAdviceSchema": {
+      "description": "`[pool.session_advice]` table.",
+      "type": "object",
+      "properties": {
+        "ask": {
+          "description": "When `true`, the Claude Code Stop hook blocks once on out-of-band advice to ask the user (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cooldown_minutes": {
+          "description": "Cooldown in minutes after a session pin or decline (`1..=2147483647`, default `60`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "enabled": {
+          "description": "Enable session move advice across statusline, Stop hook, and `/switch` (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "max_context_tokens": {
+          "description": "Maximum context tokens for which move advice is offered (`1..=2147483647`, default `150000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "SessionTitlesSchema": {
+      "description": "`[proxy.session_titles]` subtable.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Read session titles from client transcripts (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "projects_dir": {
+          "description": "Absolute path to Claude Code's projects folder (default `~/.claude/projects`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "width": {
+          "description": "Column width of session title tags in the TUI activity pane (`6..=64`, default `18`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 64,
+          "minimum": 6
+        }
+      },
+      "additionalProperties": false
+    },
+    "StandingRuleSchema": {
+      "description": "`[[rules]]` standing rule entry.",
+      "type": "object",
+      "properties": {
+        "accounts": {
+          "description": "Account preference or restriction.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccountChoiceSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bucket": {
+          "description": "Weekly quota bucket override.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BucketSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "color": {
+          "description": "Optional marker color in the terminal dashboard.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RouteColorSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model": {
+          "description": "Model allowlist or blocklist.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelChoiceSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "Unique rule name (defaults to `route-<n>`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on_unavailable": {
+          "description": "Unavailable-account behavior (`\"fail\"`, `\"pool\"`, or `\"wait\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OnUnavailableSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "when": {
+          "description": "Request filter (`provider` and/or `models`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhenSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "StormRampSchema": {
+      "description": "`[pool.storm_ramp]` concurrency ramp settings after a cold start or reset.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether the post-reset concurrency ramp is enabled (default `true`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "start": {
+          "description": "Initial concurrency limit at the start of the ramp (above 0, default `1`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "step": {
+          "description": "Concurrency added at each ramp step (above 0, default `1`).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "step_ms": {
+          "description": "Step interval in milliseconds (`1..=2147483647`, default `250`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        },
+        "window_ms": {
+          "description": "Ramp window duration in milliseconds (`1..=2147483647`, default `30000`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "maximum": 2147483647,
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "SwitchThresholdSchema": {
+      "description": "A threshold ratio in `(0, 1]`, or a per-bucket table of ratios.",
+      "anyOf": [
+        {
+          "description": "One threshold ratio for every quota bucket (above 0 and at most 1).",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "Per-bucket threshold ratios with an optional `default` fallback.",
+          "$ref": "#/$defs/ThresholdTableSchema"
+        }
+      ]
+    },
+    "SxModeSchema": {
+      "description": "`sx.org` residential proxy mode (`\"off\"`, `\"429\"`, or `\"always\"`).",
+      "oneOf": [
+        {
+          "description": "Disabled (preserves stored `api_key`).",
+          "type": "string",
+          "const": "off"
+        },
+        {
+          "description": "Connect directly by default, and retry through `sx.org` after non-quota 429 responses.",
+          "type": "string",
+          "const": "429"
+        },
+        {
+          "description": "Route all unrouted upstream requests through `sx.org`.",
+          "type": "string",
+          "const": "always"
+        }
+      ]
+    },
+    "SxSchema": {
+      "description": "`[sx]` table: optional `sx.org` residential proxy configuration.",
+      "type": "object",
+      "properties": {
+        "api_key": {
+          "description": "`sx.org` API key (never returned in status or API replies).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "description": "Routing policy (`\"off\"`, `\"429\"`, or `\"always\"`, default `\"always\"` when `api_key` is set).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SxModeSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TestSchema": {
+      "description": "`[test]` table (accepted only when `testing = true`).",
+      "type": "object",
+      "properties": {
+        "allow_loopback": {
+          "description": "Allow forwarding and `CONNECT` tunnels to loopback addresses (default `false`).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "callback_upstream": {
+          "description": "Override origin for `callback.net` cross-machine token sync.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "codex_token_endpoint": {
+          "description": "Override endpoint for Codex OAuth token exchange and refresh.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "codex_upstream": {
+          "description": "Override origin for Codex model requests.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cost_report_upstream": {
+          "description": "Override origin for Anthropic Admin API cost-report calls in tests.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "keychain_binary": {
+          "description": "Absolute path to a test keychain helper binary.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seed": {
+          "description": "Absolute path to a state seed file for empty state directories.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sx_api_base": {
+          "description": "Override origin for `sx.org` REST API calls in tests.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "token_endpoint": {
+          "description": "Override endpoint for Anthropic OAuth token exchange and refresh.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upstream": {
+          "description": "Override origin for Anthropic model requests.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ThresholdTableSchema": {
+      "description": "Per-bucket switch thresholds.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "Fallback threshold ratio for buckets not listed individually.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "requests": {
+          "description": "Threshold ratio for the per-minute API-key requests bucket.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "tokens": {
+          "description": "Threshold ratio for the per-minute API-key tokens bucket.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified5h": {
+          "description": "Threshold ratio for the 5-hour session window.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified7d": {
+          "description": "Threshold ratio for the shared 7-day weekly window.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified7d_fable": {
+          "description": "Threshold ratio for the Fable 7-day weekly window.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified7d_sonnet": {
+          "description": "Threshold ratio for the Sonnet 7-day weekly window.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "UpstreamProxySchema": {
+      "description": "Fleet upstream proxy value: an `http://` proxy URL string or `false` to disable env fallback.",
+      "anyOf": [
+        {
+          "description": "Explicit `false` disables fleet upstream proxying and ignores `HTTPS_PROXY` / `ALL_PROXY`.",
+          "type": "boolean"
+        },
+        {
+          "description": "HTTP `CONNECT` proxy URL (`http://[user:pass@]host[:port]`).",
+          "type": "string"
+        }
+      ]
+    },
+    "UsageDimensionSchema": {
+      "description": "One custom usage dimension entry in `[[proxy.usage_dimensions]]`.",
+      "type": "object",
+      "properties": {
+        "header": {
+          "description": "Non-reserved HTTP header name read for attribution and stripped before forwarding upstream.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Dimension name (`^[A-Za-z][A-Za-z0-9_-]{0,63}$`).",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "header"
+      ]
+    },
+    "WarmupScheduleModeSchema": {
+      "description": "Keep-warm schedule mode (`\"reset\"` or `\"rolling\"`).",
+      "oneOf": [
+        {
+          "description": "Daily target reset wall time.",
+          "type": "string",
+          "const": "reset"
+        },
+        {
+          "description": "Fixed 5-hour rolling cadence from an anchor reset.",
+          "type": "string",
+          "const": "rolling"
+        }
+      ]
+    },
+    "WarmupScheduleSchema": {
+      "description": "`[pool.warmup_schedule]` table.",
+      "type": "object",
+      "properties": {
+        "anchor_reset_at": {
+          "description": "ISO 8601 UTC timestamp of the anchor reset (required for `\"rolling\"`, forbidden for `\"reset\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "description": "Schedule mode (`\"reset\"` or `\"rolling\"`, default `\"reset\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WarmupScheduleModeSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reset_time": {
+          "description": "Target reset wall time formatted as `HH:MM` (`00:00`..=`23:59`).",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "Canonical IANA timezone name (e.g. `\"America/New_York\"` or `\"UTC\"`).",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "reset_time",
+        "timezone"
+      ]
+    },
+    "WhenSchema": {
+      "description": "`when` filter inside a profile or standing rule.",
+      "type": "object",
+      "properties": {
+        "models": {
+          "description": "Model glob patterns (empty matches every model).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "provider": {
+          "description": "Optional provider filter (`\"anthropic\"` or `\"codex\"`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProviderSchema"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

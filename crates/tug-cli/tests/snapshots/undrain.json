@@ -1,0 +1,8 @@
+{
+  "drain": {
+    "draining": false,
+    "since": null,
+    "in_flight": 0
+  },
+  "last_event": "7f3a09c2:4821"
+}

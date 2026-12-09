@@ -1,0 +1,32 @@
+{
+  "enabled": true,
+  "interval_seconds": 300,
+  "running": false,
+  "last_run_started_at": "2026-11-28T09:27:58.000Z",
+  "last_run_finished_at": "2026-11-28T09:28:00.000Z",
+  "next_run_at": "2026-11-28T09:33:00.000Z",
+  "accounts": [
+    {
+      "account": {
+        "id": 1795858200001,
+        "name": "work"
+      },
+      "status": "ok",
+      "last_probed_at": "2026-11-28T09:28:00.000Z",
+      "started_at": "2026-11-28T09:27:58.800Z",
+      "duration_ms": 145,
+      "error": null
+    },
+    {
+      "account": {
+        "id": 1795858200002,
+        "name": "spare"
+      },
+      "status": "timeout",
+      "last_probed_at": null,
+      "started_at": "2026-11-28T09:27:50.000Z",
+      "duration_ms": 10000,
+      "error": "timed out"
+    }
+  ]
+}

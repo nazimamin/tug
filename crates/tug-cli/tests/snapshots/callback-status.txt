@@ -1,0 +1,2 @@
+Signed in to callback.net as Ada Lovelace <ada@example.com>.
+Sync: 3 accounts in the store, last pass 5m ago.

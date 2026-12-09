@@ -1,0 +1,7 @@
+[alias]
+xtask = "run --quiet --package xtask --"
+
+[env]
+# Pin the minimum macOS version so C dependencies built via `cc` (SQLite,
+# jemalloc, ring) do not inherit the build machine's SDK version.
+MACOSX_DEPLOYMENT_TARGET = "15.0"

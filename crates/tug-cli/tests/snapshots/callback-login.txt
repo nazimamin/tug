@@ -1,0 +1,6 @@
+Open this link to sign in to callback.net:
+
+  https://xox.example/ApproveMe
+
+Waiting for approval (link good for 15m; Ctrl-C to cancel)...
+Signed in to callback.net as Ada Lovelace <ada@example.com>.

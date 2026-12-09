@@ -1,0 +1,6 @@
+Session distribution: adaptive
+Expiry routing:       on (tolerance 1.5x, preempt, reclaim 24h)
+Adaptive candidates:
+  > work  pressure  used 62%  headroom 36%  sess 1  in-flight 0  cap 3.0  score 1.890 (63%)
+    alt  pressure  used 35%  headroom 63%  sess 2  in-flight 1  cap 3.0  score 1.110 (37%)
+Set with: tug distribute <off|even|adaptive|load>

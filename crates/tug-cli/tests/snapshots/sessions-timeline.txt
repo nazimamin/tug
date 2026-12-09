@@ -1,0 +1,5 @@
+Timeline for session 3f2a1b9c-0000-4000-8000-000000000001
+  served on work (pinned) — 1m ago  claude-fable-4-5  [moved spare -> work]  session pinned to work
+  served on work (pinned) — 12m ago  claude-fable-4-5
+
+More entries available: pass --before 90

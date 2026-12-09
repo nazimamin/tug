@@ -1,0 +1,10 @@
+{
+  "client": "2.1.332 (Claude Code)",
+  "paths": [
+    {
+      "method": "POST",
+      "path": "/v1/messages?beta=true"
+    }
+  ],
+  "source": "Recorded by crates/tug-testkit/tests/real_client.rs: every distinct method and path Claude Code requested against the fake provider with ANTHROPIC_BASE_URL set, an API key, -p and --model claude-opus-5-5."
+}

@@ -1,0 +1,4 @@
+Switch threshold: 98%
+  unified7d: 90%
+Set with: tug threshold <1-100>   for example: tug threshold 90
+For one bucket: tug threshold unified7d=90   (=default drops it again)

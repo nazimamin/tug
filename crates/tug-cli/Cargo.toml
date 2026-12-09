@@ -1,0 +1,36 @@
+[package]
+name = "tug-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# A consumer: it reaches the server through `tug-client` alone, and never
+# depends on the core, the proxy or the store.
+[dependencies]
+tug-client = { path = "../tug-client" }
+tug-config = { path = "../tug-config" }
+# The names that `tug-config`'s edits and settings are written in: an
+# account's name, a ratio and a bucket.
+tug-domain = { path = "../tug-domain" }
+tug-protocol = { path = "../tug-protocol" }
+# Where Claude Code keeps its login and how a stored one reads, for `tug
+# import claude-code`: provider file formats stay inside `tug-providers`.
+tug-providers = { path = "../tug-providers" }
+clap.workspace = true
+clap_complete.workspace = true
+nix = { workspace = true, features = ["term", "user"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "process", "rt", "signal", "sync", "time"] }
+
+[dev-dependencies]
+bytes.workspace = true
+http-body-util.workspace = true
+hyper = { workspace = true, features = ["server", "http1"] }
+hyper-util = { workspace = true, features = ["tokio"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["net"] }
+
+[lints]
+workspace = true

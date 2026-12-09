@@ -1,0 +1,16 @@
+Session 3f2a1b9c-0000-4000-8000-000000000001  fix auth
+  Client   claude-code
+  Launch   1795858200009
+  Folder   /home/ada/app
+  PID      4219
+  Seen     active, 1 request open, 14 requests, 2 conversations
+  Models   claude-fable-4-5 on work (in 12.0k, out 3.0k, cache read 40.0k, cache write 2.5k)
+  Usage    claude-fable-4-5 — 14 requests, 57.5k tok (in 12.0k, out 3.0k, cache read 40.0k, cache write 2.5k), est. $1.25
+  Rules    r-101  session 3f2a1b9c-0000-4000-8000-000000000001 | when *fable* | only work  (ends in 2h)
+  Decision served on work (pinned) — 1m ago
+  Model    claude-fable-4-5 (main)
+  Moved    spare -> work
+  Reason   session pinned to work
+  Matched  r-101
+Passed over:
+  spare: excluded by rule r-101

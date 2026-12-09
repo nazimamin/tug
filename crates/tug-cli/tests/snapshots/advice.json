@@ -1,0 +1,19 @@
+{
+  "account": {
+    "id": 1795858200001,
+    "name": "work"
+  },
+  "via": "affinity",
+  "context": 42000,
+  "enabled": true,
+  "ask": true,
+  "recommendation": {
+    "to": {
+      "id": 1795858200003,
+      "name": "alt"
+    },
+    "reread": 42000
+  },
+  "reason": "out_of_band",
+  "last_event": "7f3a09c2:4812"
+}

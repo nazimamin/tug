@@ -1,0 +1,449 @@
+{
+  "server": {
+    "version": "0.1.0",
+    "api_revision": 15,
+    "capabilities": [
+      "accounts.add",
+      "launches",
+      "sessions",
+      "settings"
+    ],
+    "pid": 4242,
+    "started_at": "2026-11-28T06:18:00.000Z",
+    "run": "7f3a09c2",
+    "testing": false,
+    "proxy": {
+      "address": "127.0.0.1:3457",
+      "default_client_mode": "mitm",
+      "hold_seconds": 0,
+      "authority_certificate": "/Users/ada/.local/state/tug/ca/ca.pem",
+      "authority_renews_from": "2027-09-24T09:30:00.000Z"
+    },
+    "current": [
+      {
+        "provider": "anthropic",
+        "account": {
+          "id": 1795858200001,
+          "name": "work"
+        },
+        "chosen": false
+      }
+    ],
+    "counts": {
+      "accounts": 2,
+      "requests_in_flight": 0,
+      "requests_held": 0,
+      "upstream_active": 0,
+      "upstream_queued": 0,
+      "dropped_records": 0,
+      "store_dropped_records": 0,
+      "store_failed_records": 0,
+      "credentials_unsaved": 0
+    },
+    "config_fault": null,
+    "thresholds": {
+      "default": 0.98
+    },
+    "next": [
+      {
+        "provider": "anthropic",
+        "family": "opus",
+        "account": {
+          "id": 1795858200001,
+          "name": "work"
+        }
+      },
+      {
+        "provider": "anthropic",
+        "family": "fable",
+        "account": {
+          "id": 1795858200003,
+          "name": "alt"
+        }
+      }
+    ],
+    "narrowing": [],
+    "sessions": {
+      "known": 3,
+      "active": 2
+    },
+    "last_event": "7f3a09c2:4812",
+    "stall_count": 0,
+    "max_lag_ms": 0,
+    "probe": null,
+    "fleet_forecast": null,
+    "fleet_timeline": null,
+    "compact_before_switch": null,
+    "distribute_mode": "off",
+    "draining_count": 0,
+    "adaptive": [],
+    "expiry_routing": null,
+    "warmup": null,
+    "callback_sync": null,
+    "drain": {
+      "draining": false,
+      "since": null,
+      "in_flight": 0
+    },
+    "drain_timeout_seconds": null,
+    "client_limits": [],
+    "caller": null,
+    "control_url": null,
+    "starved_max": 0,
+    "upstream_proxy": null,
+    "sx": null
+  },
+  "accounts": {
+    "accounts": [
+      {
+        "id": 1795858200001,
+        "name": "work",
+        "provider": "anthropic",
+        "auth_kind": "oauth",
+        "priority": 0,
+        "disabled": false,
+        "current": true,
+        "state": {
+          "kind": "ok"
+        },
+        "cannot_serve": null,
+        "quota": {
+          "five_hour": {
+            "used": 0.52,
+            "resets_at": "2026-11-28T11:43:00.000Z",
+            "seen_at": "2026-11-28T09:29:00.000Z"
+          },
+          "weekly": {
+            "used": 0.885,
+            "resets_at": "2026-12-01T13:30:00.000Z",
+            "seen_at": "2026-11-28T09:29:00.000Z"
+          },
+          "fable": {
+            "used": 1.0,
+            "resets_at": "2026-12-01T13:30:00.000Z",
+            "seen_at": "2026-11-28T09:29:00.000Z"
+          },
+          "sonnet": {
+            "used": null,
+            "resets_at": null,
+            "seen_at": null
+          },
+          "five_hour_stated": true,
+          "weekly_stated": true,
+          "verdict": {
+            "value": "allowed",
+            "seen_at": "2026-11-28T09:29:00.000Z"
+          },
+          "codex_buckets": [],
+          "codex_model_limits": [],
+          "scoped_weekly": [],
+          "spend": null,
+          "reset_credits": null,
+          "api": null
+        },
+        "login": {
+          "expires_at": "2026-11-28T15:10:00.000Z",
+          "refresh_expires_at": "2026-12-10T12:30:00.000Z",
+          "renewed_at": "2026-11-28T09:10:00.000Z",
+          "renewable": true,
+          "long_lived": false,
+          "held_until": null,
+          "unsaved": false
+        },
+        "source": "login",
+        "identity": {
+          "email": "ada@example.com",
+          "account_uuid": "0d1e2f3a-4b5c-4d6e-8f70-81a2b3c4d5e6",
+          "org_uuid": "6a7b8c9d-0e1f-4a2b-9c3d-4e5f6a7b8c9d",
+          "org_name": "Acme",
+          "workspace_id": null,
+          "codex_account_id": null,
+          "codex_user_id": null
+        },
+        "plan": {
+          "organization_type": "claude_max",
+          "rate_limit_tier": "default_claude_max_20x",
+          "seat_tier": null,
+          "max": true,
+          "pro": false,
+          "codex_plan_type": null
+        },
+        "switch_threshold": null,
+        "entitlement": null,
+        "billing_until": null,
+        "credential_until": null,
+        "credential_rejections": 0,
+        "credits": [],
+        "serves": [
+          {
+            "family": "opus",
+            "cannot_serve": null
+          },
+          {
+            "family": "fable",
+            "cannot_serve": "quota"
+          }
+        ],
+        "cordoned_at": null,
+        "cordon_remaining": 0,
+        "display_order": null,
+        "recent_models": [],
+        "model_denials": [],
+        "subscription_lost": null,
+        "outside_spend": {},
+        "forecast": {},
+        "ends_at": null,
+        "max_usage": null,
+        "max_spend": null,
+        "allow_extra_usage": false,
+        "prefer_extra_usage": false,
+        "on_extra_usage": false,
+        "fallback_tier": null,
+        "auto_redeem_reset": true,
+        "allowed_models": [],
+        "routing": null,
+        "routing_failed_until": null,
+        "upstream": null,
+        "is_local_upstream": false,
+        "message_threads": false,
+        "credit": null,
+        "backend_quota": null,
+        "import_from": null
+      },
+      {
+        "id": 1795858200003,
+        "name": "alt",
+        "provider": "anthropic",
+        "auth_kind": "oauth",
+        "priority": 1,
+        "disabled": false,
+        "current": false,
+        "state": {
+          "kind": "error",
+          "code": "refresh_rejected",
+          "detail": "the provider refused its refresh token (400)",
+          "since": "2026-11-28T07:30:00.000Z",
+          "link": null,
+          "remedy": "tug login"
+        },
+        "cannot_serve": "error",
+        "quota": {
+          "five_hour": {
+            "used": null,
+            "resets_at": null,
+            "seen_at": null
+          },
+          "weekly": {
+            "used": null,
+            "resets_at": null,
+            "seen_at": null
+          },
+          "fable": {
+            "used": null,
+            "resets_at": null,
+            "seen_at": null
+          },
+          "sonnet": {
+            "used": null,
+            "resets_at": null,
+            "seen_at": null
+          },
+          "five_hour_stated": null,
+          "weekly_stated": null,
+          "verdict": null,
+          "codex_buckets": [],
+          "codex_model_limits": [],
+          "scoped_weekly": [],
+          "spend": null,
+          "reset_credits": null,
+          "api": null
+        },
+        "login": {
+          "expires_at": "2026-11-28T08:30:00.000Z",
+          "refresh_expires_at": null,
+          "renewed_at": "2026-11-28T09:10:00.000Z",
+          "renewable": true,
+          "long_lived": false,
+          "held_until": null,
+          "unsaved": false
+        },
+        "source": "import",
+        "identity": {
+          "email": null,
+          "account_uuid": "1e2f3a4b-5c6d-4e7f-9081-92b3c4d5e6f7",
+          "org_uuid": "7b8c9d0e-1f2a-4b3c-8d4e-5f6a7b8c9d0e",
+          "org_name": "Personal",
+          "workspace_id": null,
+          "codex_account_id": null,
+          "codex_user_id": null
+        },
+        "plan": {
+          "organization_type": null,
+          "rate_limit_tier": null,
+          "seat_tier": null,
+          "max": null,
+          "pro": null,
+          "codex_plan_type": null
+        },
+        "switch_threshold": null,
+        "entitlement": null,
+        "billing_until": null,
+        "credential_until": null,
+        "credential_rejections": 0,
+        "credits": [],
+        "serves": [],
+        "cordoned_at": null,
+        "cordon_remaining": 0,
+        "display_order": null,
+        "recent_models": [],
+        "model_denials": [],
+        "subscription_lost": null,
+        "outside_spend": {},
+        "forecast": {},
+        "ends_at": null,
+        "max_usage": null,
+        "max_spend": null,
+        "allow_extra_usage": false,
+        "prefer_extra_usage": false,
+        "on_extra_usage": false,
+        "fallback_tier": null,
+        "auto_redeem_reset": true,
+        "allowed_models": [],
+        "routing": null,
+        "routing_failed_until": null,
+        "upstream": null,
+        "is_local_upstream": false,
+        "message_threads": false,
+        "credit": null,
+        "backend_quota": null,
+        "import_from": null
+      }
+    ],
+    "last_event": "7f3a09c2:4812"
+  },
+  "sessions": {
+    "sessions": [
+      {
+        "id": "4f0c2a9e-1b7d-4c55-9e2a-6d0f3b8a1c47",
+        "launch": 1795858200009,
+        "folder": "/Users/ada/work/site",
+        "title": "fix the login page",
+        "first_seen": "2026-11-28T08:50:00.000Z",
+        "last_seen": "2026-11-28T09:29:30.000Z",
+        "active": true,
+        "in_flight": 1,
+        "requests": 14,
+        "conversations": 3,
+        "models": [
+          {
+            "model": "claude-opus-5-5",
+            "family": "opus",
+            "account": {
+              "id": 1795858200001,
+              "name": "work"
+            },
+            "placed_at": "2026-11-28T08:50:00.000Z",
+            "requests": 2,
+            "tokens": {
+              "input": 41200,
+              "output": 1800,
+              "cache_read": 310400,
+              "cache_creation": 12000
+            }
+          },
+          {
+            "model": "claude-haiku-4-5",
+            "family": "haiku",
+            "account": {
+              "id": 1795858200001,
+              "name": "work"
+            },
+            "placed_at": "2026-11-28T08:50:00.000Z",
+            "requests": 2,
+            "tokens": {
+              "input": 1200,
+              "output": 96,
+              "cache_read": 0,
+              "cache_creation": 0
+            }
+          }
+        ],
+        "last_decision": {
+          "at": "2026-11-28T09:29:30.000Z",
+          "answer": {
+            "kind": "serve",
+            "account": {
+              "id": 1795858200001,
+              "name": "work"
+            },
+            "how": "current"
+          },
+          "passed_over": []
+        },
+        "starved": 0
+      },
+      {
+        "id": "9a7e3b10-5c2d-4e8f-a1b3-7d9e0f2c4b65",
+        "launch": null,
+        "folder": null,
+        "title": null,
+        "first_seen": "2026-11-28T09:20:00.000Z",
+        "last_seen": "2026-11-28T09:26:00.000Z",
+        "active": false,
+        "in_flight": 0,
+        "requests": 2,
+        "conversations": 1,
+        "models": [
+          {
+            "model": "claude-haiku-4-5",
+            "family": "haiku",
+            "account": {
+              "id": 1795858200001,
+              "name": "work"
+            },
+            "placed_at": "2026-11-28T08:50:00.000Z",
+            "requests": 2,
+            "tokens": {
+              "input": 1200,
+              "output": 96,
+              "cache_read": 0,
+              "cache_creation": 0
+            }
+          }
+        ],
+        "last_decision": null,
+        "starved": 0
+      },
+      {
+        "id": "c2d4e6f8-0a1b-4c3d-8e5f-6a7b8c9d0e1f",
+        "launch": null,
+        "folder": null,
+        "title": "draft the release notes",
+        "first_seen": "2026-11-28T09:20:00.000Z",
+        "last_seen": "2026-11-28T09:26:00.000Z",
+        "active": false,
+        "in_flight": 0,
+        "requests": 2,
+        "conversations": 1,
+        "models": [
+          {
+            "model": "claude-fable-5",
+            "family": "fable",
+            "account": null,
+            "placed_at": null,
+            "requests": 2,
+            "tokens": {
+              "input": 0,
+              "output": 0,
+              "cache_read": 0,
+              "cache_creation": 0
+            }
+          }
+        ],
+        "last_decision": null,
+        "starved": 0
+      }
+    ],
+    "last_event": "7f3a09c2:4812"
+  }
+}

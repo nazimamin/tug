@@ -1,0 +1,2 @@
+Routing proxy OK: reached upstream.example through socks5h://alice:***@10.0.0.5:1080 in 42ms
+Routing "work" via socks5h://alice:***@10.0.0.5:1080.

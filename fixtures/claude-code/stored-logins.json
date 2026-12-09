@@ -1,0 +1,68 @@
+{
+  "source": "Synthetic Claude Code stored credential documents (nested, flat, missing, and blank) with expected parsed tokens and timestamps. All tokens are synthetic.",
+  "now": 1754400000000,
+  "cases": [
+    {
+      "source": "\"reads nested claudeAiOauth credentials from file\": the tokens sit under claudeAiOauth, and a document that states no lapse for its refresh token gives none.",
+      "document": {
+        "claudeAiOauth": {
+          "accessToken": "fake-access-nested",
+          "refreshToken": "fake-refresh-nested",
+          "expiresAt": 1754500000000
+        }
+      },
+      "read": {
+        "access": "fake-access-nested",
+        "refresh": "fake-refresh-nested",
+        "expires_at": 1754500000000,
+        "refresh_expires_at": null
+      }
+    },
+    {
+      "source": "\"passes refreshTokenExpiresAt through when the source carries it\": a flat document with the lapse of its refresh token.",
+      "document": {
+        "accessToken": "fake-access-lapse",
+        "refreshToken": "fake-refresh-lapse",
+        "expiresAt": 1754500000000,
+        "refreshTokenExpiresAt": 1760000000000
+      },
+      "read": {
+        "access": "fake-access-lapse",
+        "refresh": "fake-refresh-lapse",
+        "expires_at": 1754500000000,
+        "refresh_expires_at": 1760000000000
+      }
+    },
+    {
+      "source": "\"reads flat credentials from file\": the tokens at the top of the document.",
+      "document": {
+        "accessToken": "fake-access-flat",
+        "refreshToken": "fake-refresh-flat",
+        "expiresAt": 1754500000000
+      },
+      "read": {
+        "access": "fake-access-flat",
+        "refresh": "fake-refresh-flat",
+        "expires_at": 1754500000000,
+        "refresh_expires_at": null
+      }
+    },
+    {
+      "source": "\"skips an item that carries no credentials\": the stray Keychain item that holds only mcpOAuth.",
+      "document": {
+        "mcpOAuth": {}
+      },
+      "read": null
+    },
+    {
+      "source": "\"skips an item whose credentials are blank\": what Claude Code leaves after a logout.",
+      "document": {
+        "claudeAiOauth": {
+          "accessToken": "",
+          "refreshToken": ""
+        }
+      },
+      "read": null
+    }
+  ]
+}

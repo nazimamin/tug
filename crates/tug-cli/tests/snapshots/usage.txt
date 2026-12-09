@@ -1,0 +1,5 @@
+Usage (7d, by account)
+Totals: 20 requests, 80.0k tok (in 18.0k, out 5.0k, cache read 52.0k, cache write 5.0k), est. $1.82
+
+  work  14 requests, 57.5k tok (in 12.0k, out 3.0k, cache read 40.0k, cache write 2.5k), est. $1.25
+  spare  6 requests, 22.5k tok (in 6.0k, out 2.0k, cache read 12.0k, cache write 2.5k), est. $0.57

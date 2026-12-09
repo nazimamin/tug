@@ -1,0 +1,46 @@
+Tug status
+Active       work (chosen with tug switch; cannot serve: refused for its organization for now)
+Switch at    95%, unified7d 90%
+Next         Opus on team, Fable on no account
+Narrowed     advisor claude-fable-5 leaves 1 of 6 accounts
+Sessions     0 active / 0 known
+Server       up 3h12m, version 0.1.0, pid 4242, proxy 127.0.0.1:3457
+Config       the file is not in force: `pool.hold_seconds` must be a whole number of seconds from 0 to 2147423, not -5
+Warning      testing = true: test settings are in force
+Warning      3 records of change were dropped
+Warning      1 account has renewed tokens that are not on disk yet
+Warning      a restart from 2026-12-08 makes a new certificate chain, and clients started before it must be started again
+
+> work (anthropic, prio 0) active / entitlement cooldown 40m  Acme
+  Plan     Claude Max (default_claude_max_20x)
+  Session  [█████░░░░░░░░░░░░░] 30% reset 1h
+  Weekly   [███████████░░░░░░░] 60% reset 2d
+  Switch   switch at 100%
+  Blocked  the provider refused this account for its organization (cooldown)
+  Denied   OAuth authentication is currently not allowed for this organization. (3 in a row, first 2h ago)
+  Login    refresh token expires in 3 days; run: tug login; renewals wait 4m after a failure; renewed tokens are not on disk yet
+
+  team (anthropic, prio 1) active / billing cooldown 3m
+  Quota    unknown
+  Blocked  the provider refused billing (cooldown); check billing or buy credits
+
+  spare (anthropic, prio 2) active
+  Plan     Claude Pro (default_claude_ai)
+  Session  [??????????????????] -
+  Weekly   [████░░░░░░░░░░░░░░] 20% reset 5d
+  Fable    [██░░░░░░░░░░░░░░░░] 10% reset 5d
+  Models   Opus ✓   Fable ⊘ needs credits
+  Credits  Fable not in plan (usage credits required; checked again in 20h)
+
+  busy (anthropic, prio 3) resting 4m
+  Session  [██████████████████] 100% reset 4m
+  Weekly   [??????????????????] -
+  Blocked  resting after a 429 from the provider
+
+  alt (anthropic, prio 4) error  Personal
+  Quota    unknown
+  Blocked  refused by the provider: This organization has been disabled.; once resolved, run: tug login
+
+  old (anthropic, prio 5) disabled / error
+  Quota    unknown
+  Blocked  disabled by the operator

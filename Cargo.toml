@@ -1,0 +1,254 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask", "tests"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+repository = "https://github.com/nazimamin/tug"
+publish = false
+
+# Every crate that more than one package uses takes its version from here.
+[workspace.dependencies]
+serde_json = "1.0.157"
+tokio = { version = "1.54.1", default-features = false }
+hyper = { version = "1.13.0", default-features = false }
+hyper-util = { version = "0.1.21", default-features = false }
+http-body-util = "0.1.5"
+tempfile = "3.27.0"
+sha2 = { version = "0.11.3", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+rcgen = "0.14.10"
+bytes = "1.12.2"
+http = "1.5.0"
+memchr = "2.8.3"
+toml_edit = "0.25.20"
+rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"] }
+# Runtime, logging, TLS, CLI, and API dependencies; each crate enables only the features it uses.
+tokio-util = { version = "0.7.20", default-features = false }
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false }
+getrandom = "0.4.3"
+webpki-roots = "1.0.12"
+base64 = "0.23.1"
+clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+nix = { version = "0.32.0", default-features = false, features = ["signal"] }
+axum = { version = "0.8.9", default-features = false }
+# Generates schemas/openapi.json directly from route and protocol types.
+utoipa = { version = "6.0.0", default-features = false, features = ["macros"] }
+# Returns freed pages across Tokio worker arenas cleanly without unsafe code.
+tikv-jemallocator = { version = "0.7.0", default-features = false }
+tikv-jemalloc-ctl = { version = "0.7.0", default-features = false }
+# Configures TCP keepalive idle and interval times on upstream client sockets without unsafe code.
+socket2 = { version = "0.6.5", default-features = false }
+# Derives schemas/config.schema.json directly from tug-config structs.
+schemars = { version = "1.2.3", default-features = false, features = ["derive"] }
+# Terminal dashboard rendering, raw-mode input, and display width calculation (tug-tui only).
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm_0_29", "std"] }
+crossterm = { version = "0.29.0", default-features = false, features = ["events", "bracketed-paste"] }
+unicode-width = "0.2.3"
+# Generates bash, zsh, and fish completion scripts from clap definitions (tug-cli only).
+clap_complete = "4.6.12"
+# Decodes zstd and gzip/deflate request bodies sent by codex-cli (tug-providers only).
+ruzstd = "0.9.1"
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
+# Resolves IANA timezones and DST transitions from the OS zoneinfo database (tug-config and tug-core only).
+jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+
+# Compile third-party dependencies with optimizations in dev/test builds while
+# keeping workspace crates unoptimized for fast incremental rebuilds.
+[profile.dev.package."*"]
+opt-level = 2
+
+# Keep the release profile at default `opt-level = 3` with full LTO and a single
+# codegen unit so hot-path proxy, core, provider, domain chooser, JSON, TLS,
+# HTTP, epoll, and benchmark crates run at full speed while dead-stripping
+# unreachable cross-crate code (such as `utoipa` OpenAPI builders) and
+# optimizing cold CLI/TUI/API/config/schema/SQLite/cert-gen crates for size so
+# `tug serve`'s mapped `.text` pages stay compact on Linux.
+[profile.release]
+codegen-units = 1
+lto = true
+
+[profile.release.package.tug]
+opt-level = "z"
+
+[profile.release.package.tug-api]
+opt-level = "z"
+
+[profile.release.package.tug-cli]
+opt-level = "z"
+
+[profile.release.package.tug-client]
+opt-level = "z"
+
+[profile.release.package.tug-config]
+opt-level = "z"
+
+[profile.release.package.tug-protocol]
+opt-level = "z"
+
+[profile.release.package.tug-store]
+opt-level = "z"
+
+[profile.release.package.tug-tui]
+opt-level = "z"
+
+[profile.release.package.asn1-rs]
+opt-level = "z"
+
+[profile.release.package.axum]
+opt-level = "z"
+
+[profile.release.package.axum-core]
+opt-level = "z"
+
+[profile.release.package.clap]
+opt-level = "z"
+
+[profile.release.package.clap_builder]
+opt-level = "z"
+
+[profile.release.package.clap_complete]
+opt-level = "z"
+
+[profile.release.package.clap_lex]
+opt-level = "z"
+
+[profile.release.package.compact_str]
+opt-level = "z"
+
+[profile.release.package.crossterm]
+opt-level = "z"
+
+[profile.release.package.der-parser]
+opt-level = "z"
+
+[profile.release.package.jiff]
+opt-level = "z"
+
+[profile.release.package.jiff-core]
+opt-level = "z"
+
+[profile.release.package.kasuari]
+opt-level = "z"
+
+[profile.release.package.libsqlite3-sys]
+opt-level = "z"
+
+[profile.release.package.lru]
+opt-level = "z"
+
+[profile.release.package.matchit]
+opt-level = "z"
+
+[profile.release.package.nom]
+opt-level = "z"
+
+[profile.release.package.oid-registry]
+opt-level = "z"
+
+[profile.release.package.palette]
+opt-level = "z"
+
+[profile.release.package.pem]
+opt-level = "z"
+
+[profile.release.package.ratatui]
+opt-level = "z"
+
+[profile.release.package.ratatui-core]
+opt-level = "z"
+
+[profile.release.package.ratatui-widgets]
+opt-level = "z"
+
+[profile.release.package.rcgen]
+opt-level = "z"
+
+[profile.release.package.rusqlite]
+opt-level = "z"
+
+[profile.release.package.schemars]
+opt-level = "z"
+
+[profile.release.package.shlex]
+opt-level = "z"
+
+[profile.release.package.strsim]
+opt-level = "z"
+
+[profile.release.package.strum]
+opt-level = "z"
+
+[profile.release.package.time]
+opt-level = "z"
+
+[profile.release.package.time-core]
+opt-level = "z"
+
+[profile.release.package.toml_datetime]
+opt-level = "z"
+
+[profile.release.package.toml_edit]
+opt-level = "z"
+
+[profile.release.package.toml_parser]
+opt-level = "z"
+
+[profile.release.package.toml_writer]
+opt-level = "z"
+
+[profile.release.package.tower]
+opt-level = "z"
+
+[profile.release.package.tracing-subscriber]
+opt-level = "z"
+
+[profile.release.package.unicode-segmentation]
+opt-level = "z"
+
+[profile.release.package.unicode-truncate]
+opt-level = "z"
+
+[profile.release.package.unicode-width]
+opt-level = "z"
+
+[profile.release.package.utoipa]
+opt-level = "z"
+
+[profile.release.package.winnow]
+opt-level = "z"
+
+[profile.release.package.flate2]
+opt-level = "z"
+
+[profile.release.package.miniz_oxide]
+opt-level = "z"
+
+[profile.release.package.ruzstd]
+opt-level = "z"
+
+[profile.release.package.x509-parser]
+opt-level = "z"
+
+[profile.release.package.yasna]
+opt-level = "z"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+
+# Clippy's default groups stay on at their default levels. `cargo xtask ci`
+# runs Clippy with `-D warnings`, so each of their warnings fails the check.
+# `clippy.toml` sets the complexity threshold and lets tests unwrap, expect
+# and panic.
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+wildcard_enum_match_arm = "warn"
+cognitive_complexity = "warn"

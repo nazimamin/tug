@@ -1,0 +1,120 @@
+{
+  "account": {
+    "id": 1795858200001,
+    "name": "work",
+    "provider": "anthropic",
+    "auth_kind": "oauth",
+    "priority": 0,
+    "disabled": false,
+    "current": true,
+    "state": {
+      "kind": "ok"
+    },
+    "cannot_serve": null,
+    "quota": {
+      "five_hour": {
+        "used": 0.52,
+        "resets_at": "2026-11-28T11:43:00.000Z",
+        "seen_at": "2026-11-28T09:29:00.000Z"
+      },
+      "weekly": {
+        "used": 0.885,
+        "resets_at": "2026-12-01T13:30:00.000Z",
+        "seen_at": "2026-11-28T09:29:00.000Z"
+      },
+      "fable": {
+        "used": 1.0,
+        "resets_at": "2026-12-01T13:30:00.000Z",
+        "seen_at": "2026-11-28T09:29:00.000Z"
+      },
+      "sonnet": {
+        "used": null,
+        "resets_at": null,
+        "seen_at": null
+      },
+      "five_hour_stated": true,
+      "weekly_stated": true,
+      "verdict": {
+        "value": "allowed",
+        "seen_at": "2026-11-28T09:29:00.000Z"
+      },
+      "codex_buckets": [],
+      "codex_model_limits": [],
+      "scoped_weekly": [],
+      "spend": null,
+      "reset_credits": null,
+      "api": null
+    },
+    "login": {
+      "expires_at": "2026-11-28T15:10:00.000Z",
+      "refresh_expires_at": "2026-12-10T12:30:00.000Z",
+      "renewed_at": "2026-11-28T09:10:00.000Z",
+      "renewable": true,
+      "long_lived": false,
+      "held_until": null,
+      "unsaved": false
+    },
+    "source": "login",
+    "identity": {
+      "email": "ada@example.com",
+      "account_uuid": "0d1e2f3a-4b5c-4d6e-8f70-81a2b3c4d5e6",
+      "org_uuid": "6a7b8c9d-0e1f-4a2b-9c3d-4e5f6a7b8c9d",
+      "org_name": "Acme",
+      "workspace_id": null,
+      "codex_account_id": null,
+      "codex_user_id": null
+    },
+    "plan": {
+      "organization_type": "claude_max",
+      "rate_limit_tier": "default_claude_max_20x",
+      "seat_tier": null,
+      "max": true,
+      "pro": false,
+      "codex_plan_type": null
+    },
+    "switch_threshold": null,
+    "entitlement": null,
+    "billing_until": null,
+    "credential_until": null,
+    "credential_rejections": 0,
+    "credits": [],
+    "serves": [
+      {
+        "family": "opus",
+        "cannot_serve": null
+      },
+      {
+        "family": "fable",
+        "cannot_serve": "quota"
+      }
+    ],
+    "cordoned_at": "2026-11-28T09:25:00.000Z",
+    "cordon_remaining": 2,
+    "display_order": null,
+    "recent_models": [],
+    "model_denials": [],
+    "subscription_lost": null,
+    "outside_spend": {},
+    "forecast": {},
+    "ends_at": null,
+    "max_usage": null,
+    "max_spend": null,
+    "allow_extra_usage": false,
+    "prefer_extra_usage": false,
+    "on_extra_usage": false,
+    "fallback_tier": null,
+    "auto_redeem_reset": true,
+    "allowed_models": [],
+    "routing": null,
+    "routing_failed_until": null,
+    "upstream": null,
+    "is_local_upstream": false,
+    "message_threads": false,
+    "credit": null,
+    "backend_quota": null,
+    "import_from": null
+  },
+  "cordoned": true,
+  "remaining": 2,
+  "in_service": 0
+}

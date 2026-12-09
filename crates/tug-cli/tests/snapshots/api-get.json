@@ -1,0 +1,13 @@
+{
+  "account": 1795858200001,
+  "provider": "anthropic",
+  "status": 404,
+  "reason": "Not Found",
+  "headers": [
+    {
+      "name": "content-type",
+      "value": "application/json"
+    }
+  ],
+  "body": "{\"error\":\"not_found\"}"
+}

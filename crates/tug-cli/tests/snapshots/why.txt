@@ -1,0 +1,10 @@
+Session 3f2a1b9c-0000-4000-8000-000000000001  fix auth
+Active rules:
+  r-101  session 3f2a1b9c-0000-4000-8000-000000000001 | when *fable* | only work  (ends in 2h)
+  Decision served on work (pinned) — 1m ago
+  Model    claude-fable-4-5 (main)
+  Moved    spare -> work
+  Reason   session pinned to work
+  Matched  r-101
+Passed over:
+  spare: excluded by rule r-101

@@ -1,0 +1,95 @@
+{
+  "id": 1795858200050,
+  "name": "api-1",
+  "provider": "anthropic",
+  "auth_kind": "api_key",
+  "priority": 100,
+  "disabled": false,
+  "current": false,
+  "state": {
+    "kind": "ok"
+  },
+  "cannot_serve": null,
+  "quota": {
+    "five_hour": {
+      "used": null,
+      "resets_at": null,
+      "seen_at": null
+    },
+    "weekly": {
+      "used": null,
+      "resets_at": null,
+      "seen_at": null
+    },
+    "fable": {
+      "used": null,
+      "resets_at": null,
+      "seen_at": null
+    },
+    "sonnet": {
+      "used": null,
+      "resets_at": null,
+      "seen_at": null
+    },
+    "five_hour_stated": null,
+    "weekly_stated": null,
+    "verdict": null,
+    "codex_buckets": [],
+    "codex_model_limits": [],
+    "scoped_weekly": [],
+    "spend": null,
+    "reset_credits": null,
+    "api": null
+  },
+  "login": {
+    "expires_at": "1970-01-01T00:00:00.000Z",
+    "refresh_expires_at": null,
+    "renewed_at": null,
+    "renewable": false,
+    "long_lived": false,
+    "held_until": null,
+    "unsaved": false
+  },
+  "source": null,
+  "identity": null,
+  "plan": {
+    "organization_type": null,
+    "rate_limit_tier": null,
+    "seat_tier": null,
+    "max": null,
+    "pro": null,
+    "codex_plan_type": null
+  },
+  "switch_threshold": null,
+  "entitlement": null,
+  "billing_until": null,
+  "credential_until": null,
+  "credential_rejections": 0,
+  "credits": [],
+  "serves": [],
+  "cordoned_at": null,
+  "cordon_remaining": 0,
+  "display_order": null,
+  "recent_models": [],
+  "model_denials": [],
+  "subscription_lost": null,
+  "outside_spend": {},
+  "forecast": {},
+  "ends_at": null,
+  "max_usage": null,
+  "max_spend": null,
+  "allow_extra_usage": false,
+  "prefer_extra_usage": false,
+  "on_extra_usage": false,
+  "fallback_tier": null,
+  "auto_redeem_reset": true,
+  "allowed_models": [],
+  "routing": null,
+  "routing_failed_until": null,
+  "upstream": null,
+  "is_local_upstream": false,
+  "message_threads": false,
+  "credit": null,
+  "backend_quota": null,
+  "import_from": null
+}

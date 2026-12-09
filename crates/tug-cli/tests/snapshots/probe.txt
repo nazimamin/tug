@@ -1,0 +1,5 @@
+Quota probe: every 5m (300s)
+Last run:    2m ago
+Next run:    in 3m
+  work  ok  145ms  2m ago
+  spare  timeout  10000ms  (timed out)

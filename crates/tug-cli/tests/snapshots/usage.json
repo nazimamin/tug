@@ -1,0 +1,45 @@
+{
+  "group_by": "account",
+  "window": "7d",
+  "totals": {
+    "requests": 20,
+    "tokens": 80000,
+    "input": 18000,
+    "output": 5000,
+    "cache_read": 52000,
+    "cache_creation": 5000,
+    "cost_micro": 1820000,
+    "unpriced_requests": 0
+  },
+  "rows": [
+    {
+      "key": "1795858200001",
+      "label": "work",
+      "totals": {
+        "requests": 14,
+        "tokens": 57500,
+        "input": 12000,
+        "output": 3000,
+        "cache_read": 40000,
+        "cache_creation": 2500,
+        "cost_micro": 1250000,
+        "unpriced_requests": 0
+      }
+    },
+    {
+      "key": "1795858200002",
+      "label": "spare",
+      "totals": {
+        "requests": 6,
+        "tokens": 22500,
+        "input": 6000,
+        "output": 2000,
+        "cache_read": 12000,
+        "cache_creation": 2500,
+        "cost_micro": 570000,
+        "unpriced_requests": 0
+      }
+    }
+  ],
+  "next_cursor": null
+}

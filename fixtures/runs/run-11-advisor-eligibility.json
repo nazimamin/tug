@@ -1,0 +1,477 @@
+{
+  "source": "Recorded scenario table for run-11-advisor-eligibility",
+  "plan": {
+    "run": "run-11-advisor-eligibility",
+    "title": "Strict advisor eligibility",
+    "parts": [
+      {
+        "label": "advisor-narrows",
+        "accounts": [
+          {
+            "id": "a",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 172800
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 172800,
+                "seen_in": -60
+              },
+              {
+                "window": "fable_weekly",
+                "utilization": 1.01,
+                "resets_in": 259200,
+                "seen_in": -60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 518400
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 518400,
+                "seen_in": -60
+              }
+            ]
+          }
+        ],
+        "settings": {},
+        "actions": [
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-fable-5",
+              "shape": "plain"
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": {
+                "advisor": {
+                  "model": "claude-fable-5"
+                }
+              }
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          "read_current_account"
+        ]
+      },
+      {
+        "label": "no-account-serves-the-advisor",
+        "accounts": [
+          {
+            "id": "a",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 172800
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 172800,
+                "seen_in": -60
+              },
+              {
+                "window": "fable_weekly",
+                "utilization": 1.01,
+                "resets_in": 259200,
+                "seen_in": -60
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 518400
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 518400,
+                "seen_in": -60
+              },
+              {
+                "window": "fable_weekly",
+                "utilization": 1.01,
+                "resets_in": 259200,
+                "seen_in": -60
+              }
+            ]
+          }
+        ],
+        "settings": {},
+        "actions": [
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": {
+                "advisor": {
+                  "model": "claude-fable-5"
+                }
+              }
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          "read_current_account"
+        ]
+      }
+    ]
+  },
+  "parts": [
+    {
+      "label": "advisor-narrows",
+      "lines": [
+        {
+          "row": {
+            "request": {
+              "number": 1,
+              "session": "session-1",
+              "model": "claude-fable-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "b",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 518400
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 2,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "a",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 172800
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 3,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": {
+                "advisor": {
+                  "model": "claude-fable-5"
+                }
+              },
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "b",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 518400
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 4,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "a",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 172800
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "current_account": {
+              "account": "a"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "no-account-serves-the-advisor",
+      "lines": [
+        {
+          "row": {
+            "request": {
+              "number": 1,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": {
+                "advisor": {
+                  "model": "claude-fable-5"
+                }
+              },
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "a",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 172800
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 2,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "a",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 172800
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "current_account": {
+              "account": "a"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

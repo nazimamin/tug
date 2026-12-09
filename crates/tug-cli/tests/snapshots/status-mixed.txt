@@ -1,0 +1,21 @@
+Tug status
+Active       anthropic: work, codex: gpt
+Switch at    98%
+Next         Opus on work, Fable on alt
+Sessions     2 active / 3 known
+Server       up 3h12m, version 0.1.0, pid 4242, proxy 127.0.0.1:3457
+
+> work (anthropic, prio 0) active  Acme
+  Plan     Claude Max (default_claude_max_20x)
+  Session  [█████████░░░░░░░░░] 52% reset 2h13m
+  Weekly   [████████████████░░] 88.5% reset 3d4h
+  Fable    [██████████████████] 100% reset 3d4h
+  Models   Opus ✓   Fable ✗
+  Login    refresh token expires in 12 days
+
+> gpt (codex, prio 1) active
+  Plan     Codex plus
+  Session  [█████░░░░░░░░░░░░░] 25% reset 3h
+  Weekly   [███████░░░░░░░░░░░] 40% reset 5d
+  Bucket   GPT-5.3-Codex-Spark [███████████░░░░░░░] 62% reset 4d
+  Refused  gpt-5.3-codex-pro (20m)

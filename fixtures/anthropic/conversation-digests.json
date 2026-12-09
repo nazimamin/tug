@@ -1,0 +1,160 @@
+{
+  "source": "Synthetic Claude Code request bodies and their expected conversation digests, including edge cases with malformed or truncated JSON. Nothing here comes from a real session.",
+  "cases": [
+    {
+      "name": "claude code turn",
+      "body": "{\"model\":\"claude-opus-5\",\"system\":[{\"type\":\"text\",\"text\":\"you are a helpful assistant\"}],\"tools\":[{\"name\":\"Bash\",\"input_schema\":{\"type\":\"object\"}}],\"messages\":[{\"role\":\"user\",\"content\":\"build me a proxy\"}]}",
+      "digest": "5t5rrI0K9uBSMn_FSNIgMb"
+    },
+    {
+      "name": "the same turn grown",
+      "body": "{\"model\":\"claude-opus-5\",\"system\":[{\"type\":\"text\",\"text\":\"a wholly different system prompt\"}],\"tools\":[{\"name\":\"Bash\",\"input_schema\":{\"type\":\"object\"}}],\"messages\":[{\"role\":\"user\",\"content\":\"build me a proxy\"},{\"role\":\"assistant\",\"content\":\"on it\"},{\"role\":\"user\",\"content\":\"now add tests\"}]}",
+      "digest": "5t5rrI0K9uBSMn_FSNIgMb"
+    },
+    {
+      "name": "sibling a",
+      "body": "{\"model\":\"claude-opus-5\",\"system\":[{\"type\":\"text\",\"text\":\"you are a helpful assistant\"}],\"tools\":[{\"name\":\"Bash\",\"input_schema\":{\"type\":\"object\"}}],\"messages\":[{\"role\":\"user\",\"content\":\"review the auth module\"}]}",
+      "digest": "xAfCP8J6fKYjjLdn6F-HrU"
+    },
+    {
+      "name": "sibling b",
+      "body": "{\"model\":\"claude-opus-5\",\"system\":[{\"type\":\"text\",\"text\":\"you are a helpful assistant\"}],\"tools\":[{\"name\":\"Bash\",\"input_schema\":{\"type\":\"object\"}}],\"messages\":[{\"role\":\"user\",\"content\":\"review the routing module\"}]}",
+      "digest": "WTkR_0JCKh7N0TXPtL-jno"
+    },
+    {
+      "name": "cache_control on the first message",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\",\"cache_control\":{\"type\":\"ephemeral\"}}]}",
+      "digest": "KWs8OyFV-ZAfXBltoH1GdQ"
+    },
+    {
+      "name": "bare first message",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}",
+      "digest": "zb0ZUI4DioMlyBEQJ5lYtu"
+    },
+    {
+      "name": "list before the other fields",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"go\"}],\"system\":\"x\",\"model\":\"claude-opus-5\"}",
+      "digest": "mRZavQ8wPiygBxr2zhzIfL"
+    },
+    {
+      "name": "messages nested in a tool schema first",
+      "body": "{\"tools\":[{\"name\":\"t\",\"input_schema\":{\"properties\":{\"messages\":[{\"role\":\"user\",\"content\":\"DECOY\"}]}}}],\"messages\":[{\"role\":\"user\",\"content\":\"go\"}]}",
+      "digest": "mRZavQ8wPiygBxr2zhzIfL"
+    },
+    {
+      "name": "metacharacters inside a string",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"a, b] c} d\\\\\\\" e\"},{\"role\":\"assistant\",\"content\":\"x\"}]}",
+      "digest": "JZbX7AawfmHHa3_nUhMyHy"
+    },
+    {
+      "name": "nested content array",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"alpha\"}]},{\"role\":\"assistant\",\"content\":\"x\"}]}",
+      "digest": "TAITGNgfm9fHvnFF8Cspn4"
+    },
+    {
+      "name": "messages key twice",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"first\"}],\"messages\":[{\"role\":\"user\",\"content\":\"second\"}]}",
+      "digest": "CcJudow0FIQ-81JuLf7EsU"
+    },
+    {
+      "name": "no message list",
+      "body": "{\"model\":\"gpt-6\",\"input\":\"hello\",\"instructions\":\"be nice\"}",
+      "digest": null
+    },
+    {
+      "name": "empty list",
+      "body": "{\"messages\":[]}",
+      "digest": null
+    },
+    {
+      "name": "empty list with spaces",
+      "body": "{\"messages\": [   ]}",
+      "digest": null
+    },
+    {
+      "name": "truncated first message",
+      "body": "{\"messages\":[{\"role\":\"user\"",
+      "digest": null
+    },
+    {
+      "name": "root array",
+      "body": "[1,2,3]",
+      "digest": null
+    },
+    {
+      "name": "pretty indent 2, one message",
+      "body": "{\n  \"model\": \"claude-opus-5\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"the opening\"\n    }\n  ]\n}",
+      "digest": "de3Y4XlSGxWABnlZfc5t63"
+    },
+    {
+      "name": "pretty indent 2, three messages",
+      "body": "{\n  \"model\": \"claude-opus-5\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"the opening\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"turn 0\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"turn 1\"\n    }\n  ]\n}",
+      "digest": "de3Y4XlSGxWABnlZfc5t63"
+    },
+    {
+      "name": "pretty tab, six messages",
+      "body": "{\n\t\"model\": \"claude-opus-5\",\n\t\"messages\": [\n\t\t{\n\t\t\t\"role\": \"user\",\n\t\t\t\"content\": \"the opening\"\n\t\t},\n\t\t{\n\t\t\t\"role\": \"assistant\",\n\t\t\t\"content\": \"turn 0\"\n\t\t},\n\t\t{\n\t\t\t\"role\": \"assistant\",\n\t\t\t\"content\": \"turn 1\"\n\t\t},\n\t\t{\n\t\t\t\"role\": \"assistant\",\n\t\t\t\"content\": \"turn 2\"\n\t\t},\n\t\t{\n\t\t\t\"role\": \"assistant\",\n\t\t\t\"content\": \"turn 3\"\n\t\t},\n\t\t{\n\t\t\t\"role\": \"assistant\",\n\t\t\t\"content\": \"turn 4\"\n\t\t}\n\t]\n}",
+      "digest": "iDGHhVBdtlvIWwpbtoU4JK"
+    },
+    {
+      "name": "scalar first element",
+      "body": "{\"messages\":[1,2]}",
+      "digest": "PyLW2HX04WNca58CrG74XH"
+    },
+    {
+      "name": "string first element",
+      "body": "{\"messages\":[\"str\",{}]}",
+      "digest": "9_matm9z9V06lxZyQqNdlr"
+    },
+    {
+      "name": "null only element",
+      "body": "{\"messages\":[null]}",
+      "digest": "9YO74fF3T0YJZLBpYh_FmL"
+    },
+    {
+      "name": "spaces around everything",
+      "body": "{ \"messages\" : [ {\"a\":1} , 2 ] }",
+      "digest": "PYMX9TB62HfkJv-8Ch5C2o"
+    },
+    {
+      "name": "escaped key is not the key",
+      "body": "{\"mess\\u0061ges\":[1]}",
+      "digest": null
+    },
+    {
+      "name": "nested messages then root",
+      "body": "{\"x\":{\"messages\":[1]},\"messages\":[2]}",
+      "digest": "q4rL6bA_ra8FD2jXypRzf_"
+    },
+    {
+      "name": "messages value is a string",
+      "body": "{\"messages\":\"x\",\"y\":[1]}",
+      "digest": null
+    },
+    {
+      "name": "stray closers before the root",
+      "body": "]]{\"messages\":[{\"a\":1}]}",
+      "digest": null
+    },
+    {
+      "name": "closer underflow then a key",
+      "body": "}{\"messages\"[[1],2]}",
+      "digest": "PyLW2HX04WNca58CrG74XH"
+    },
+    {
+      "name": "a brace where the bracket belongs",
+      "body": "{\"messages\":[{\"a\":1}}",
+      "digest": "PYMX9TB62HfkJv-8Ch5C2o"
+    },
+    {
+      "name": "non-ASCII opening",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"h\u00e9llo \u2603 \ud83d\ude00\"}]}",
+      "digest": "qcOV6JePgxhDWWMeIziY_M"
+    },
+    {
+      "name": "opening then garbage",
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"go\"},",
+      "digest": "mRZavQ8wPiygBxr2zhzIfL"
+    }
+  ]
+}

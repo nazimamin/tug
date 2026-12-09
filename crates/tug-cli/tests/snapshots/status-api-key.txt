@@ -1,0 +1,22 @@
+Tug status
+Active       work
+Switch at    98%
+Next         Opus on work, Fable on alt
+Sessions     2 active / 3 known
+Server       up 3h12m, version 0.1.0, pid 4242, proxy 127.0.0.1:3457
+
+> work (anthropic, prio 0) active  Acme
+  Plan     Claude Max (default_claude_max_20x)
+  Session  [█████████░░░░░░░░░] 52% reset 2h13m
+  Weekly   [████████████████░░] 88.5% reset 3d4h
+  Fable    [██████████████████] 100% reset 3d4h
+  Models   Opus ✓   Fable ✗
+  Login    refresh token expires in 12 days
+
+  api-1 (anthropic, api_key, prio 100) active
+  Tokens   [██████████████░░░░] 75% (25.0k/100.0k left) reset 45s
+  Requests [████░░░░░░░░░░░░░░] 20% (40/50 left) reset 45s
+
+  api-bad (anthropic, api_key, prio 101) active / API key rejected (401), retry in 5m
+  Quota    API key (no rate-limit headers yet)
+  Blocked  API key rejected (401 cooldown); check key or run: tug accounts set-key

@@ -1,0 +1,55 @@
+[package]
+name = "tug"
+description = "Local multi-account proxy for Claude Code and Codex CLI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# The program. Its `serve` wiring is the one place that names both the core
+# and the store: it turns the store's snapshot into the core's start and the
+# core's saves into store calls, binds the proxy and the control API, and
+# stops all of it. Every other command is `tug-cli`'s.
+[dependencies]
+tug-api = { path = "../tug-api" }
+tug-cli = { path = "../tug-cli" }
+tug-client = { path = "../tug-client" }
+tug-config = { path = "../tug-config" }
+tug-core = { path = "../tug-core" }
+tug-domain = { path = "../tug-domain" }
+tug-protocol = { path = "../tug-protocol" }
+tug-providers = { path = "../tug-providers" }
+tug-proxy = { path = "../tug-proxy" }
+tug-store = { path = "../tug-store" }
+tug-tui = { path = "../tug-tui" }
+clap.workspace = true
+# The program's allocator and safe control bindings, named in `main.rs` alone,
+# so that the library and every test keep the system's.
+tikv-jemallocator.workspace = true
+tikv-jemalloc-ctl.workspace = true
+# `fs`: `OFlag::O_NOFOLLOW` for opening `<state_dir>/crash.log` safely.
+# `process`: `prctl::set_thp_disable` on Linux so `tug serve` does not fault
+# 2 MiB transparent huge pages for small jemalloc extents and thread stacks.
+# `resource`: `tug serve` raises its soft limit of open files at start,
+# which the standard library has no call for and `unsafe` may not reach
+# through `libc`.
+nix = { workspace = true, features = ["fs", "process", "resource"] }
+http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = { workspace = true, features = ["rt"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["fmt", "std"] }
+
+[dev-dependencies]
+tug-testkit = { path = "../tug-testkit" }
+# To signal the program under test, as `tug-cli` signals its child.
+nix.workspace = true
+rusqlite.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "process", "rt", "sync", "test-util", "time"] }
+
+[lints]
+workspace = true

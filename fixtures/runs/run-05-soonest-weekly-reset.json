@@ -1,0 +1,625 @@
+{
+  "source": "Recorded scenario table for run-05-soonest-weekly-reset",
+  "plan": {
+    "run": "run-05-soonest-weekly-reset",
+    "title": "The soonest weekly reset",
+    "parts": [
+      {
+        "label": "preference-off",
+        "accounts": [
+          {
+            "id": "late",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.1,
+                "resets_in": 540000
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.1,
+                "resets_in": 540000,
+                "seen_in": -60
+              }
+            ]
+          },
+          {
+            "id": "soon",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.5,
+                "resets_in": 36000
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.5,
+                "resets_in": 36000,
+                "seen_in": -60
+              }
+            ]
+          },
+          {
+            "id": "mid",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 216000
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 216000,
+                "seen_in": -60
+              }
+            ]
+          }
+        ],
+        "settings": {},
+        "actions": [
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          {
+            "answer": {
+              "to": {
+                "account": "soon"
+              },
+              "reply": "not_allowed"
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          "read_current_account"
+        ]
+      },
+      {
+        "label": "preference-on",
+        "accounts": [
+          {
+            "id": "late",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.1,
+                "resets_in": 540000
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.1,
+                "resets_in": 540000,
+                "seen_in": -60
+              }
+            ]
+          },
+          {
+            "id": "soon",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.5,
+                "resets_in": 36000
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.5,
+                "resets_in": 36000,
+                "seen_in": -60
+              }
+            ]
+          },
+          {
+            "id": "mid",
+            "quota": {
+              "five_hour": {
+                "utilization": 0.05,
+                "resets_in": 10800
+              },
+              "weekly": {
+                "utilization": 0.2,
+                "resets_in": 216000
+              }
+            },
+            "seed": [
+              {
+                "window": "five_hour",
+                "utilization": 0.05,
+                "resets_in": 10800,
+                "seen_in": -60
+              },
+              {
+                "window": "weekly",
+                "utilization": 0.2,
+                "resets_in": 216000,
+                "seen_in": -60
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "preferSoonestWeeklyReset": true
+        },
+        "actions": [
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          {
+            "answer": {
+              "to": {
+                "account": "soon"
+              },
+              "reply": "not_allowed"
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          {
+            "send": {
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain"
+            }
+          },
+          "read_current_account"
+        ]
+      }
+    ]
+  },
+  "parts": [
+    {
+      "label": "preference-off",
+      "lines": [
+        {
+          "row": {
+            "request": {
+              "number": 1,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "soon",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.5,
+                  "resets_in": 36000
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 2,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "soon",
+                  "status": 403
+                },
+                {
+                  "endpoint": "messages",
+                  "account": "mid",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 403
+            },
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 216000
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 3,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "mid",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 216000
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 4,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "mid",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 216000
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "current_account": {
+              "account": "mid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "preference-on",
+      "lines": [
+        {
+          "row": {
+            "request": {
+              "number": 1,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "soon",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.5,
+                  "resets_in": 36000
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 2,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "soon",
+                  "status": 403
+                },
+                {
+                  "endpoint": "messages",
+                  "account": "mid",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 403
+            },
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.2,
+                  "resets_in": 216000
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 3,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "soon",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.5,
+                  "resets_in": 36000
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "request": {
+              "number": 4,
+              "session": "session-1",
+              "model": "claude-opus-5",
+              "shape": "plain",
+              "status": 200,
+              "ending": "message_stop",
+              "calls": [
+                {
+                  "endpoint": "messages",
+                  "account": "soon",
+                  "status": 200
+                }
+              ],
+              "error": null
+            }
+          },
+          "answers": [
+            {
+              "status": 200,
+              "windows": [
+                {
+                  "window": "5h",
+                  "status": "allowed",
+                  "utilization": 0.05,
+                  "resets_in": 10800
+                },
+                {
+                  "window": "7d",
+                  "status": "allowed",
+                  "utilization": 0.5,
+                  "resets_in": 36000
+                }
+              ],
+              "overall": "allowed"
+            }
+          ]
+        },
+        {
+          "row": {
+            "current_account": {
+              "account": "soon"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

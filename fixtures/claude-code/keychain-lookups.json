@@ -1,0 +1,37 @@
+{
+  "source": "Expected macOS `security` CLI argument sequences for reading Claude Code credentials from the Keychain, with and without a username.",
+  "cases": [
+    {
+      "source": "\"keychain lookup asks for the current user's item first\", and :179, \"falls back to the service-only lookup when the account-scoped one misses\": the user's item, then the service alone.",
+      "user": "ada",
+      "lookups": [
+        [
+          "find-generic-password",
+          "-s",
+          "Claude Code-credentials",
+          "-a",
+          "ada",
+          "-w"
+        ],
+        [
+          "find-generic-password",
+          "-s",
+          "Claude Code-credentials",
+          "-w"
+        ]
+      ]
+    },
+    {
+      "source": "\"uses the service-only lookup when there is no username to scope to\".",
+      "user": null,
+      "lookups": [
+        [
+          "find-generic-password",
+          "-s",
+          "Claude Code-credentials",
+          "-w"
+        ]
+      ]
+    }
+  ]
+}

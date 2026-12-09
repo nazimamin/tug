@@ -1,0 +1,6 @@
+> work (Claude Max, login)  prio 0
+       Email: ada@example.com
+       Org:   Acme
+       ID:    1795858200001
+  spare (Claude Pro, import)  prio 5  disabled
+       ID:    1795858200002

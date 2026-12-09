@@ -1,0 +1,73 @@
+{
+  "client": "2.1.332",
+  "main_task_header_names": [
+    "accept",
+    "anthropic-beta",
+    "anthropic-dangerous-direct-browser-access",
+    "anthropic-version",
+    "authorization",
+    "content-length",
+    "content-type",
+    "host",
+    "user-agent",
+    "x-app",
+    "x-claude-1p-request-class",
+    "x-claude-code-prompt-id",
+    "x-claude-code-request-class",
+    "x-claude-code-sandy-plover",
+    "x-claude-code-session-id",
+    "x-client-request-id",
+    "x-stainless-arch",
+    "x-stainless-lang",
+    "x-stainless-os",
+    "x-stainless-package-version",
+    "x-stainless-retry-count",
+    "x-stainless-runtime",
+    "x-stainless-runtime-version",
+    "x-stainless-timeout"
+  ],
+  "paths": [
+    {
+      "method": "GET",
+      "path": "/api/claude_code/policy_limits"
+    },
+    {
+      "method": "GET",
+      "path": "/api/claude_code/settings"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/messages?beta=true"
+    }
+  ],
+  "protocol_inside_the_tunnel": "HTTP/1.1",
+  "source": "Recorded by crates/tug/tests/claude_code.rs: the installed Claude Code, started by tug run in MITM mode, sent through tug serve to the fake provider, which answered for the intercepted host. The client had an API key, -p and --model claude-opus-5-5, and its first reply called the tool that starts a subagent. Every distinct method and path the fake received, and the header names of the main task's first request and of the subagent's first request as they reached the fake, after Tug put the pool's account in place of the client's key; merged across runs of one client version. No header value and no body text.",
+  "subagent_header_names": [
+    "accept",
+    "anthropic-beta",
+    "anthropic-dangerous-direct-browser-access",
+    "anthropic-version",
+    "authorization",
+    "content-length",
+    "content-type",
+    "host",
+    "user-agent",
+    "x-app",
+    "x-claude-1p-request-class",
+    "x-claude-code-agent-id",
+    "x-claude-code-agent-type",
+    "x-claude-code-prompt-id",
+    "x-claude-code-request-class",
+    "x-claude-code-sandy-plover",
+    "x-claude-code-session-id",
+    "x-client-request-id",
+    "x-stainless-arch",
+    "x-stainless-lang",
+    "x-stainless-os",
+    "x-stainless-package-version",
+    "x-stainless-retry-count",
+    "x-stainless-runtime",
+    "x-stainless-runtime-version",
+    "x-stainless-timeout"
+  ]
+}

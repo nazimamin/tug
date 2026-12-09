@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tug Dashboard</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>Tug</h1>
+      <span id="server-meta" class="meta">connecting…</span>
+      <span id="sse-pill" class="pill pill-muted">SSE: connecting</span>
+      <span id="caller-pill" class="pill pill-muted hidden"></span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-reload" type="button" class="btn">Reload config</button>
+      <button id="btn-probe" type="button" class="btn">Probe quotas</button>
+      <form id="threshold-form" class="threshold-form">
+        <label for="threshold-input">Threshold %</label>
+        <input id="threshold-input" type="number" min="1" max="100" step="1" value="98">
+        <button id="btn-threshold" type="submit" class="btn">Set</button>
+      </form>
+      <button id="btn-theme" type="button" class="btn btn-subtle">Theme: system</button>
+      <button id="btn-key" type="button" class="btn btn-subtle">API key</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="global-notice" class="notice hidden" role="status"></section>
+    <section id="banners" class="banners"></section>
+
+    <section class="panel" id="accounts-section">
+      <div class="panel-head">
+        <h2>Accounts</h2>
+        <span id="accounts-summary" class="meta"></span>
+      </div>
+      <div id="accounts-groups" class="provider-groups"></div>
+    </section>
+
+    <section class="panel" id="routing-section">
+      <div class="panel-head">
+        <h2>Routing</h2>
+        <span id="routing-summary" class="meta"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Provider</th>
+              <th>Patterns</th>
+              <th>Pinned</th>
+              <th>Target</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="routing-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="usage-section">
+      <div class="panel-head">
+        <h2>Clients &amp; Dimensions</h2>
+        <div class="segmented" role="group" aria-label="Usage window">
+          <button type="button" class="seg-btn active" data-window="total">Total</button>
+          <button type="button" class="seg-btn" data-window="five_hour">Last 5h</button>
+          <button type="button" class="seg-btn" data-window="twenty_four_hour">Last 24h</button>
+        </div>
+      </div>
+      <div id="limits-wrap" class="limits-grid"></div>
+      <div id="clients-wrap"></div>
+      <div id="dimensions-wrap"></div>
+    </section>
+
+    <section class="panel" id="sessions-section">
+      <div class="panel-head">
+        <h2>Sessions</h2>
+        <div class="filters">
+          <label for="filter-project">Project</label>
+          <select id="filter-project"><option value="">All projects</option></select>
+          <label for="filter-client">Client</label>
+          <select id="filter-client"><option value="">All clients</option></select>
+          <span id="sessions-hint" class="meta"></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="sessions-table">
+          <thead>
+            <tr id="sessions-head"></tr>
+          </thead>
+          <tbody id="sessions-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="key-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="key-modal-title">
+    <div class="modal-card">
+      <h2 id="key-modal-title">Enter Tug API key</h2>
+      <p id="key-modal-msg" class="meta">This control listener requires an operator or client API key.</p>
+      <form id="key-form">
+        <input id="key-input" type="password" autocomplete="off" placeholder="Paste API key">
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Save key</button>
+          <button id="btn-key-clear" type="button" class="btn">Clear stored key</button>
+          <button id="btn-key-cancel" type="button" class="btn btn-subtle">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

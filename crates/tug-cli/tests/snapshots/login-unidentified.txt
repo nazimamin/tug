@@ -1,0 +1,7 @@
+Opening the browser to sign in.
+If it does not open, visit this link on any device and paste the code it shows:
+  https://sign-in.example/oauth/authorize?code=true&client_id=made-up&response_type=code&redirect_uri=https%3A%2F%2Fsign-in.example%2Fcode&state=made-up-state
+
+Exchanging the code for tokens.
+tug: warning: updated "work" without reading the account's profile (HTTP 503: {}). Tug could not check whose login this is.
+Updated account "work".

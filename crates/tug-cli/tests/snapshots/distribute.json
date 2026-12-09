@@ -1,0 +1,55 @@
+{
+  "mode": "adaptive",
+  "draining_count": 0,
+  "expiry_routing": {
+    "enabled": true,
+    "tolerance": 1.5,
+    "preempt": true,
+    "reclaim_hours": 24.0,
+    "reclaim_across_organizations": false
+  },
+  "adaptive": [
+    {
+      "account": 1795858200001,
+      "provider": "anthropic",
+      "bucket": "unified7d",
+      "window": "unified7d",
+      "competing": true,
+      "sessions": 1,
+      "in_flight": 0,
+      "utilization": 0.62,
+      "headroom": 0.36,
+      "threshold": 0.98,
+      "plan_weight": 20,
+      "reserve": 0.08,
+      "conc_cap": 3.0,
+      "scoring": "pressure",
+      "placement_pressure": 4.2e-6,
+      "five_hour_factor": 0.9,
+      "score": 1.89,
+      "weight": 0.63,
+      "next": true
+    },
+    {
+      "account": 1795858200003,
+      "provider": "anthropic",
+      "bucket": "unified7d",
+      "window": "unified7d",
+      "competing": true,
+      "sessions": 2,
+      "in_flight": 1,
+      "utilization": 0.35,
+      "headroom": 0.63,
+      "threshold": 0.98,
+      "plan_weight": 20,
+      "reserve": 0.08,
+      "conc_cap": 3.0,
+      "scoring": "pressure",
+      "placement_pressure": 2.5e-6,
+      "five_hour_factor": 1.0,
+      "score": 1.11,
+      "weight": 0.37,
+      "next": false
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[package]
+name = "tug-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+http-body-util.workspace = true
+hyper = { workspace = true, features = ["client", "http1", "http2", "server"] }
+hyper-util = { workspace = true, features = ["tokio"] }
+# The bench stops `tug serve` with SIGTERM between the starts it times,
+# which neither the standard library nor Tokio sends, and raises its own
+# limit of open files for its 400 sockets.
+nix = { workspace = true, features = ["resource", "signal"] }
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "sync", "time"] }
+tokio-rustls.workspace = true
+toml_edit.workspace = true
+tug = { path = "../crates/tug" }
+tug-config = { path = "../crates/tug-config" }
+tug-domain = { path = "../crates/tug-domain" }
+# `server`: Tug itself, started in the test's process.
+tug-testkit = { path = "../crates/tug-testkit", features = ["server"] }
+
+[dev-dependencies]
+rcgen.workspace = true
+tokio = { workspace = true, features = ["sync", "test-util"] }
+tug-cli = { path = "../crates/tug-cli" }
+# For the constructor `tug serve` checks each seeded token with.
+tug-core = { path = "../crates/tug-core" }
+
+[lints]
+workspace = true

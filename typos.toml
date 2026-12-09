@@ -1,0 +1,12 @@
+[files]
+extend-exclude = ["fixtures/", "target/"]
+
+[default.extend-words]
+# The terminal dashboard crate.
+ratatui = "ratatui"
+# Additive-Increase Multiplicative-Decrease concurrency control.
+AIMD = "AIMD"
+
+[default.extend-identifiers]
+# The gzip/deflate compression crate.
+flate2 = "flate2"

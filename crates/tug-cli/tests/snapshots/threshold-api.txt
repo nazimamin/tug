@@ -1,0 +1,3 @@
+Switch threshold: 98%
+  tokens: 90%
+  requests: 85%

@@ -1,0 +1,117 @@
+{
+  "sessions": [
+    {
+      "id": "4f0c2a9e-1b7d-4c55-9e2a-6d0f3b8a1c47",
+      "launch": 1795858200009,
+      "folder": "/Users/ada/work/site",
+      "title": "fix the login page",
+      "first_seen": "2026-11-28T08:50:00.000Z",
+      "last_seen": "2026-11-28T09:29:30.000Z",
+      "active": true,
+      "in_flight": 1,
+      "requests": 14,
+      "conversations": 3,
+      "models": [
+        {
+          "model": "claude-opus-5-5",
+          "family": "opus",
+          "account": {
+            "id": 1795858200001,
+            "name": "work"
+          },
+          "placed_at": "2026-11-28T08:50:00.000Z",
+          "requests": 2,
+          "tokens": {
+            "input": 41200,
+            "output": 1800,
+            "cache_read": 310400,
+            "cache_creation": 12000
+          }
+        },
+        {
+          "model": "claude-haiku-4-5",
+          "family": "haiku",
+          "account": {
+            "id": 1795858200001,
+            "name": "work"
+          },
+          "placed_at": "2026-11-28T08:50:00.000Z",
+          "requests": 2,
+          "tokens": {
+            "input": 1200,
+            "output": 96,
+            "cache_read": 0,
+            "cache_creation": 0
+          }
+        }
+      ],
+      "last_decision": {
+        "at": "2026-11-28T09:29:30.000Z",
+        "answer": {
+          "kind": "serve",
+          "account": {
+            "id": 1795858200001,
+            "name": "work"
+          },
+          "how": "current"
+        },
+        "passed_over": []
+      },
+      "starved": 0
+    },
+    {
+      "id": "9a7e3b10-5c2d-4e8f-a1b3-7d9e0f2c4b65",
+      "launch": null,
+      "folder": null,
+      "title": null,
+      "first_seen": "2026-11-28T09:20:00.000Z",
+      "last_seen": "2026-11-28T09:26:00.000Z",
+      "active": false,
+      "in_flight": 0,
+      "requests": 2,
+      "conversations": 1,
+      "models": [
+        {
+          "model": "claude-fable-5",
+          "family": "fable",
+          "account": null,
+          "placed_at": null,
+          "requests": 2,
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0,
+            "cache_creation": 0
+          }
+        }
+      ],
+      "last_decision": {
+        "at": "2026-11-28T09:26:00.000Z",
+        "answer": {
+          "kind": "refuse",
+          "reply": "exhausted"
+        },
+        "passed_over": [
+          {
+            "account": {
+              "id": 1795858200001,
+              "name": "work"
+            },
+            "why": "cannot",
+            "reason": "quota"
+          },
+          {
+            "account": {
+              "id": 1795858200003,
+              "name": "alt"
+            },
+            "why": "cannot",
+            "reason": "error"
+          }
+        ]
+      },
+      "starved": 0
+    }
+  ],
+  "last_event": "7f3a09c2:4812"
+}

@@ -1,0 +1,71 @@
+{
+  "session": "3f2a1b9c-0000-4000-8000-000000000001",
+  "entries": [
+    {
+      "id": 91,
+      "at": "2026-11-28T09:29:00.000Z",
+      "request_id": "req-42",
+      "launch": 1795858200009,
+      "provider": "anthropic",
+      "model": "claude-fable-4-5",
+      "advisor_model": null,
+      "role": "main",
+      "account": {
+        "id": 1795858200001,
+        "name": "work"
+      },
+      "outcome": "serve",
+      "how": "pinned",
+      "reason": "session pinned to work",
+      "moved": true,
+      "from_account": {
+        "id": 1795858200002,
+        "name": "spare"
+      },
+      "passed_over": [
+        {
+          "account": {
+            "id": 1795858200002,
+            "name": "spare"
+          },
+          "reason": "excluded by rule r-101"
+        }
+      ],
+      "rule_ids": [
+        "r-101"
+      ]
+    },
+    {
+      "id": 90,
+      "at": "2026-11-28T09:18:00.000Z",
+      "request_id": "req-42",
+      "launch": 1795858200009,
+      "provider": "anthropic",
+      "model": "claude-fable-4-5",
+      "advisor_model": null,
+      "role": "main",
+      "account": {
+        "id": 1795858200001,
+        "name": "work"
+      },
+      "outcome": "serve",
+      "how": "pinned",
+      "reason": null,
+      "moved": false,
+      "from_account": null,
+      "passed_over": [
+        {
+          "account": {
+            "id": 1795858200002,
+            "name": "spare"
+          },
+          "reason": "excluded by rule r-101"
+        }
+      ],
+      "rule_ids": [
+        "r-101"
+      ]
+    }
+  ],
+  "next_cursor": 90
+}

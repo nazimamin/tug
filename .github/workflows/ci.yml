@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ci:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Flag verifier or guardrail edits on pull requests
+        if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-latest'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          changed=$(git diff --name-only "$BASE_SHA"...HEAD -- \
+            REVIEW.md \
+            Cargo.toml \
+            deny.toml \
+            .github/workflows/ci.yml \
+            xtask/src/ci.rs \
+            xtask/src/rule.rs)
+          if [ -n "$changed" ]; then
+            echo "::warning title=Verifier files modified::This pull request edits verification or policy files: $(echo "$changed" | tr '\n' ' ')"
+          fi
+      - run: rustup toolchain install
+      - run: cargo xtask ci

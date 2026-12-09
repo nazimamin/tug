@@ -1,0 +1,4 @@
+Detected a Claude Max account.
+Added account "ada@example.com".
+The login had expired, and Tug renewed it to read the account. Claude Code is signed out now.
+Sign Claude Code in again: claude /login

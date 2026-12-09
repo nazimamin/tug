@@ -1,0 +1,19 @@
+{
+  "signed_in": true,
+  "expired": false,
+  "user": {
+    "id": "usr_42",
+    "email": "ada@example.com",
+    "name": "Ada Lovelace"
+  },
+  "error": null,
+  "sync": {
+    "signed_in": true,
+    "last_sync_at": "2026-11-28T09:25:00.000Z",
+    "last_error": null,
+    "rows": 3,
+    "tombstones": 1,
+    "sign_in_needed": 0,
+    "pending_removals": 0
+  }
+}

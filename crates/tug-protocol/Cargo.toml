@@ -1,0 +1,23 @@
+[package]
+name = "tug-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The protocol is the wire: both sides of the control API name it, so it
+# depends on no crate of ours.
+[dependencies]
+serde.workspace = true
+utoipa = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+# `openapi` gives each type a schema, for the OpenAPI file that `tug-api`
+# writes. The command line and the client build without it.
+[features]
+openapi = ["dep:utoipa"]
+
+[lints]
+workspace = true

@@ -1,0 +1,176 @@
+{
+  "rules": [
+    {
+      "id": "r-101",
+      "scope": {
+        "kind": "session",
+        "session": "3f2a1b9c-0000-4000-8000-000000000001"
+      },
+      "when": {
+        "provider": null,
+        "models": [
+          "*fable*"
+        ]
+      },
+      "accounts": {
+        "kind": "only",
+        "accounts": [
+          {
+            "id": 1795858200001,
+            "name": "work"
+          }
+        ]
+      },
+      "model": null,
+      "reserve": null,
+      "bucket": null,
+      "on_unavailable": "wait",
+      "ends": {
+        "kind": "at",
+        "at": "2026-11-28T11:30:00.000Z"
+      },
+      "created_at": "2026-11-28T09:20:00.000Z",
+      "last_seen_at": "2026-11-28T09:29:00.000Z",
+      "shadowed": false,
+      "target": null,
+      "color": null
+    },
+    {
+      "id": "r-102",
+      "scope": {
+        "kind": "session",
+        "session": "3f2a1b9c-0000-4000-8000-000000000001"
+      },
+      "when": {
+        "provider": null,
+        "models": [
+          "*fable*"
+        ]
+      },
+      "accounts": null,
+      "model": null,
+      "reserve": {
+        "account": {
+          "id": 1795858200001,
+          "name": "work"
+        },
+        "models": [
+          "*fable*"
+        ],
+        "others": "never",
+        "permanent": true
+      },
+      "bucket": null,
+      "on_unavailable": null,
+      "ends": {
+        "kind": "cleared"
+      },
+      "created_at": "2026-11-28T09:15:00.000Z",
+      "last_seen_at": "2026-11-28T09:29:00.000Z",
+      "shadowed": false,
+      "target": null,
+      "color": null
+    },
+    {
+      "id": "standing:fable-pool",
+      "scope": {
+        "kind": "standing",
+        "name": "fable-pool"
+      },
+      "when": {
+        "provider": "anthropic",
+        "models": [
+          "*fable*"
+        ]
+      },
+      "accounts": {
+        "kind": "only",
+        "accounts": [
+          {
+            "id": 1795858200001,
+            "name": "work"
+          }
+        ]
+      },
+      "model": null,
+      "reserve": null,
+      "bucket": "unified7d_fable",
+      "on_unavailable": null,
+      "ends": {
+        "kind": "cleared"
+      },
+      "created_at": "2026-11-28T08:30:00.000Z",
+      "last_seen_at": "2026-11-28T08:30:00.000Z",
+      "shadowed": false,
+      "target": {
+        "id": 1795858200001,
+        "name": "work"
+      },
+      "color": null
+    },
+    {
+      "id": "standing:block-haiku",
+      "scope": {
+        "kind": "standing",
+        "name": "block-haiku"
+      },
+      "when": {
+        "provider": null,
+        "models": []
+      },
+      "accounts": null,
+      "model": {
+        "kind": "never",
+        "patterns": [
+          "*haiku*"
+        ]
+      },
+      "reserve": null,
+      "bucket": null,
+      "on_unavailable": null,
+      "ends": {
+        "kind": "cleared"
+      },
+      "created_at": "2026-11-28T08:30:00.000Z",
+      "last_seen_at": "2026-11-28T08:30:00.000Z",
+      "shadowed": false,
+      "target": null,
+      "color": null
+    },
+    {
+      "id": "standing:haiku-route",
+      "scope": {
+        "kind": "standing",
+        "name": "haiku-route"
+      },
+      "when": {
+        "provider": null,
+        "models": [
+          "*haiku*"
+        ]
+      },
+      "accounts": {
+        "kind": "only",
+        "accounts": [
+          {
+            "id": 1795858200002,
+            "name": "spare"
+          }
+        ]
+      },
+      "model": null,
+      "reserve": null,
+      "bucket": null,
+      "on_unavailable": null,
+      "ends": {
+        "kind": "cleared"
+      },
+      "created_at": "2026-11-28T08:30:00.000Z",
+      "last_seen_at": "2026-11-28T08:30:00.000Z",
+      "shadowed": true,
+      "target": null,
+      "color": null
+    }
+  ],
+  "last_event": "7f3a09c2:4820"
+}

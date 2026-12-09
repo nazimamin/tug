@@ -1,0 +1,33 @@
+# Read by `cargo deny check`, which `cargo xtask ci` runs.
+
+[advisories]
+# Version 2 denies every vulnerability, unmaintained, unsound and notice
+# advisory that applies to a crate in the tree.
+version = 2
+ignore = []
+# The advisory database is cloned into the repository's target folder rather
+# than `~/.cargo`, so that the check changes nothing outside the repository.
+db-path = "target/advisory-dbs"
+
+[licenses]
+# Version 2 denies every license not listed here, so copyleft and
+# noncommercial licenses are denied. A license joins this list when a crate in
+# the tree needs it.
+version = 2
+# Unicode-3.0 covers the Unicode data tables inside `unicode-ident`, which
+# `tokio-macros` pulls in. ISC covers `ring`, `rustls-webpki` and `untrusted`,
+# and BSD-3-Clause covers `subtle`, all of them under `rustls`. Each is a
+# permissive license. CDLA-Permissive-2.0 covers `webpki-roots`, which is
+# Mozilla's list of root certificates as data. It is a permissive license for
+# data: it asks only that its text goes along when the data is passed on.
+# Zlib covers `foldhash`, pulled in by `hashbrown` under `ratatui-core`; it is
+# an OSI-approved permissive license.
+allow = ["Apache-2.0", "BSD-3-Clause", "CDLA-Permissive-2.0", "ISC", "MIT", "Unicode-3.0", "Zlib"]
+confidence-threshold = 0.93
+
+[bans]
+# No crate is banned yet.
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

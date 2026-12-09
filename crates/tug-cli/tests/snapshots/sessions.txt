@@ -1,0 +1,11 @@
+4f0c2a9e  fix the login page
+  Folder   /Users/ada/work/site
+  Seen     active, 1 request open, 14 requests, 3 conversations
+  Models   claude-opus-5-5 on work (in 41.2k, out 1.8k, cache read 310.4k, cache write 12.0k)
+           claude-haiku-4-5 on work (in 1.2k, out 96, cache read 0, cache write 0)
+  Last     served on work, the current account
+
+9a7e3b10  (no title)
+  Seen     4m ago, 2 requests, 1 conversation
+  Models   claude-fable-5 on no account
+  Last     refused: no account can serve it (work: at its switch threshold, alt: in error)
