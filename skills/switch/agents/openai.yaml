@@ -1,0 +1,5 @@
+interface:
+  display_name: "Switch Tug Account"
+  short_description: "Pin, unpin, or check Tug account routing for this session"
+policy:
+  allow_implicit_invocation: false

@@ -1,6 +1,7 @@
 //! `tug skill [--install|--uninstall] [--codex|--all|--dir <DIR>] [--force]`:
 //! prints, installs, or removes the embedded `/switch` agent skill
-//! (`skills/switch/SKILL.md`).
+//! (`skills/switch/SKILL.md`, plus `skills/switch/agents/openai.yaml` for Codex
+//! and custom target directories).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -15,8 +16,24 @@ use crate::out::Line;
 use crate::server;
 
 const SWITCH_SKILL: &str = include_str!("../../../skills/switch/SKILL.md");
+const SWITCH_OPENAI_META: &str = include_str!("../../../skills/switch/agents/openai.yaml");
 const SKILL_DIR_NAME: &str = "switch";
 const SKILL_FILE_NAME: &str = "SKILL.md";
+const AGENTS_DIR_NAME: &str = "agents";
+const OPENAI_META_FILE_NAME: &str = "openai.yaml";
+
+struct InstallTarget {
+    root: PathBuf,
+    codex_meta: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ExistingFile {
+    Missing,
+    Matches,
+    ReplaceableSymlink,
+    ReplaceableFile,
+}
 
 /// Failures specific to `tug skill --install` / `--uninstall`.
 #[derive(Debug)]
@@ -70,101 +87,143 @@ pub(crate) fn run(args: &SkillArgs, context: &mut Context) -> Result<Exit, Error
         return Ok(Exit::SUCCESS);
     }
     let targets = target_roots(args, context)?;
-    for root in targets {
+    for target in targets {
         if args.install {
-            install_one(&root, args.force, context)?;
+            install_one(&target, args.force, context)?;
         } else {
-            uninstall_one(&root, args.force, context)?;
+            uninstall_one(&target, args.force, context)?;
         }
     }
     Ok(Exit::SUCCESS)
 }
 
-fn target_roots(args: &SkillArgs, context: &Context) -> Result<Vec<PathBuf>, Error> {
+fn target_roots(args: &SkillArgs, context: &Context) -> Result<Vec<InstallTarget>, Error> {
     if let Some(dir) = &args.dir {
-        return Ok(vec![dir.clone()]);
+        return Ok(vec![InstallTarget {
+            root: dir.clone(),
+            codex_meta: true,
+        }]);
     }
-    let mut roots = Vec::with_capacity(2);
+    let mut targets = Vec::with_capacity(2);
     if !args.codex {
         let base = fs_edit::claude_config_dir(context).ok_or(Failure::NoHome)?;
-        roots.push(base.join("skills"));
+        targets.push(InstallTarget {
+            root: base.join("skills"),
+            codex_meta: false,
+        });
     }
     if args.codex || args.all {
         let base = fs_edit::codex_config_dir(context).ok_or(Failure::NoHome)?;
-        roots.push(base.join("skills"));
+        targets.push(InstallTarget {
+            root: base.join("skills"),
+            codex_meta: true,
+        });
     }
-    Ok(roots)
+    Ok(targets)
 }
 
-fn install_one(skills_root: &Path, force: bool, context: &mut Context) -> Result<(), Error> {
-    let switch_dir = skills_root.join(SKILL_DIR_NAME);
+fn install_one(target: &InstallTarget, force: bool, context: &mut Context) -> Result<(), Error> {
+    let switch_dir = target.root.join(SKILL_DIR_NAME);
     let skill_file = switch_dir.join(SKILL_FILE_NAME);
-    handle_existing_dir_symlink(&switch_dir, force)?;
-    if handle_existing_file(&skill_file, force, context)? {
+    let agents_dir = switch_dir.join(AGENTS_DIR_NAME);
+    let openai_file = agents_dir.join(OPENAI_META_FILE_NAME);
+
+    let remove_switch_link = check_dir_symlink(&switch_dir, force)?;
+    let (skill_state, remove_agents_link, meta_state) = if remove_switch_link {
+        (ExistingFile::Missing, false, ExistingFile::Missing)
+    } else {
+        let skill_state = check_file(&skill_file, SWITCH_SKILL, force)?;
+        let (remove_agents_link, meta_state) =
+            plan_codex_meta(target.codex_meta, &agents_dir, &openai_file, force)?;
+        (skill_state, remove_agents_link, meta_state)
+    };
+
+    let meta_matches =
+        !target.codex_meta || (!remove_agents_link && meta_state == ExistingFile::Matches);
+    if !remove_switch_link && skill_state == ExistingFile::Matches && meta_matches {
+        context.print(
+            &Line::of("/switch skill already installed at ").text(&server::shown_path(&skill_file)),
+        );
         return Ok(());
     }
-    fs_edit::write_file_atomic(&skill_file, SWITCH_SKILL.as_bytes(), "skill")
-        .map_err(|err| io_err(&skill_file, err))?;
+
+    if remove_switch_link {
+        fs::remove_file(&switch_dir).map_err(|err| io_err(&switch_dir, err))?;
+    }
+    if remove_switch_link || skill_state != ExistingFile::Matches {
+        write_skill_file(&skill_file, SWITCH_SKILL, skill_state)?;
+    }
+    if target.codex_meta {
+        if remove_agents_link {
+            fs::remove_file(&agents_dir).map_err(|err| io_err(&agents_dir, err))?;
+        }
+        if remove_switch_link || remove_agents_link || meta_state != ExistingFile::Matches {
+            write_skill_file(&openai_file, SWITCH_OPENAI_META, meta_state)?;
+        }
+    }
     context.print(&Line::of("Installed /switch skill at ").text(&server::shown_path(&skill_file)));
     Ok(())
 }
 
-fn handle_existing_dir_symlink(switch_dir: &Path, force: bool) -> Result<(), Error> {
-    let Ok(meta) = fs::symlink_metadata(switch_dir) else {
-        return Ok(());
-    };
-    if !meta.file_type().is_symlink() {
-        return Ok(());
+fn plan_codex_meta(
+    codex_meta: bool,
+    agents_dir: &Path,
+    openai_file: &Path,
+    force: bool,
+) -> Result<(bool, ExistingFile), Error> {
+    if !codex_meta {
+        return Ok((false, ExistingFile::Missing));
     }
-    if !force {
-        return Err(Failure::Conflict {
-            path: server::shown_path(switch_dir),
-            why: "target is a symlink",
-        }
-        .into());
+    let remove_link = check_dir_symlink(agents_dir, force)?;
+    if remove_link {
+        return Ok((true, ExistingFile::Missing));
     }
-    fs::remove_file(switch_dir).map_err(|err| io_err(switch_dir, err))
+    let meta_state = check_file(openai_file, SWITCH_OPENAI_META, force)?;
+    Ok((false, meta_state))
 }
 
-/// Returns `Ok(true)` when `skill_file` already holds identical embedded bytes.
-fn handle_existing_file(
-    skill_file: &Path,
-    force: bool,
-    context: &mut Context,
-) -> Result<bool, Error> {
-    let Ok(meta) = fs::symlink_metadata(skill_file) else {
+fn check_dir_symlink(dir: &Path, force: bool) -> Result<bool, Error> {
+    let Ok(meta) = fs::symlink_metadata(dir) else {
         return Ok(false);
+    };
+    if !meta.file_type().is_symlink() {
+        return Ok(false);
+    }
+    if !force {
+        return Err(symlink_conflict(dir));
+    }
+    Ok(true)
+}
+
+fn check_file(path: &Path, expected: &str, force: bool) -> Result<ExistingFile, Error> {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return Ok(ExistingFile::Missing);
     };
     if meta.file_type().is_symlink() {
         if !force {
-            return Err(Failure::Conflict {
-                path: server::shown_path(skill_file),
-                why: "target is a symlink",
-            }
-            .into());
+            return Err(symlink_conflict(path));
         }
-        fs::remove_file(skill_file).map_err(|err| io_err(skill_file, err))?;
-        return Ok(false);
+        return Ok(ExistingFile::ReplaceableSymlink);
     }
-    let existing = fs::read_to_string(skill_file).map_err(|err| io_err(skill_file, err))?;
-    if existing == SWITCH_SKILL {
-        context.print(
-            &Line::of("/switch skill already installed at ").text(&server::shown_path(skill_file)),
-        );
-        return Ok(true);
+    let existing = fs::read_to_string(path).map_err(|err| io_err(path, err))?;
+    if existing == expected {
+        return Ok(ExistingFile::Matches);
     }
     if !force {
-        return Err(Failure::Conflict {
-            path: server::shown_path(skill_file),
-            why: "existing file differs from embedded skill",
-        }
-        .into());
+        return Err(modified_conflict(path));
     }
-    Ok(false)
+    Ok(ExistingFile::ReplaceableFile)
 }
 
-fn uninstall_one(skills_root: &Path, force: bool, context: &mut Context) -> Result<(), Error> {
-    let switch_dir = skills_root.join(SKILL_DIR_NAME);
+fn write_skill_file(path: &Path, contents: &str, state: ExistingFile) -> Result<(), Error> {
+    if state == ExistingFile::ReplaceableSymlink {
+        fs::remove_file(path).map_err(|err| io_err(path, err))?;
+    }
+    fs_edit::write_file_atomic(path, contents.as_bytes(), "skill").map_err(|err| io_err(path, err))
+}
+
+fn uninstall_one(target: &InstallTarget, force: bool, context: &mut Context) -> Result<(), Error> {
+    let switch_dir = target.root.join(SKILL_DIR_NAME);
     let Ok(dir_meta) = fs::symlink_metadata(&switch_dir) else {
         context
             .print(&Line::of("/switch skill not found at ").text(&server::shown_path(&switch_dir)));
@@ -178,25 +237,56 @@ fn uninstall_one(skills_root: &Path, force: bool, context: &mut Context) -> Resu
         return Ok(());
     }
     let skill_file = switch_dir.join(SKILL_FILE_NAME);
-    let Ok(file_meta) = fs::symlink_metadata(&skill_file) else {
+    let agents_dir = switch_dir.join(AGENTS_DIR_NAME);
+    let openai_file = agents_dir.join(OPENAI_META_FILE_NAME);
+
+    let has_skill = check_uninstall_file(&skill_file, SWITCH_SKILL, force)?;
+    let has_meta = check_uninstall_file(&openai_file, SWITCH_OPENAI_META, force)?;
+    if !has_skill && !has_meta {
         context
             .print(&Line::of("/switch skill not found at ").text(&server::shown_path(&skill_file)));
         return Ok(());
-    };
-    if !file_meta.file_type().is_symlink() && !force {
-        let existing = fs::read_to_string(&skill_file).map_err(|err| io_err(&skill_file, err))?;
-        if existing != SWITCH_SKILL {
-            return Err(Failure::Conflict {
-                path: server::shown_path(&skill_file),
-                why: "existing file differs from embedded skill",
-            }
-            .into());
-        }
     }
-    fs::remove_file(&skill_file).map_err(|err| io_err(&skill_file, err))?;
+    if has_meta {
+        fs::remove_file(&openai_file).map_err(|err| io_err(&openai_file, err))?;
+        let _ = fs::remove_dir(&agents_dir);
+    }
+    if has_skill {
+        fs::remove_file(&skill_file).map_err(|err| io_err(&skill_file, err))?;
+    }
     let _ = fs::remove_dir(&switch_dir);
     context.print(&Line::of("Removed /switch skill from ").text(&server::shown_path(&skill_file)));
     Ok(())
+}
+
+/// Returns `Ok(true)` when `path` exists and may be deleted during uninstall.
+fn check_uninstall_file(path: &Path, expected: &str, force: bool) -> Result<bool, Error> {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return Ok(false);
+    };
+    if !meta.file_type().is_symlink() && !force {
+        let existing = fs::read_to_string(path).map_err(|err| io_err(path, err))?;
+        if existing != expected {
+            return Err(modified_conflict(path));
+        }
+    }
+    Ok(true)
+}
+
+fn symlink_conflict(path: &Path) -> Error {
+    Failure::Conflict {
+        path: server::shown_path(path),
+        why: "target is a symlink",
+    }
+    .into()
+}
+
+fn modified_conflict(path: &Path) -> Error {
+    Failure::Conflict {
+        path: server::shown_path(path),
+        why: "existing file differs from embedded skill",
+    }
+    .into()
 }
 
 fn io_err(path: &Path, err: std::io::Error) -> Error {

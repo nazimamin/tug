@@ -387,6 +387,7 @@ async fn skill_prints_embedded_switch_skill_without_a_running_server() {
 #[tokio::test]
 async fn skill_install_and_uninstall_target_claude_codex_all_and_dir() {
     let embedded = include_str!("../../../../skills/switch/SKILL.md");
+    let embedded_meta = include_str!("../../../../skills/switch/agents/openai.yaml");
     let world = World::new();
 
     // Default installs into $HOME/<claude>/skills/switch/SKILL.md and is idempotent.
@@ -397,21 +398,41 @@ async fn skill_install_and_uninstall_target_claude_codex_all_and_dir() {
         .join(tug_providers::CONFIG_IN_HOME)
         .join("skills/switch/SKILL.md");
     assert_eq!(std::fs::read_to_string(&claude_path).unwrap(), embedded);
+    assert!(
+        !claude_path
+            .parent()
+            .unwrap()
+            .join("agents/openai.yaml")
+            .exists()
+    );
 
     let repeat = world.run(&["skill", "--install"]).await;
     assert_eq!(repeat.exit, Exit::SUCCESS, "{repeat:?}");
     assert!(repeat.out.contains("already installed"), "{}", repeat.out);
 
-    // `--all` adds Codex under $HOME/<codex>/skills/switch/SKILL.md.
+    // `--all` adds Codex under $HOME/<codex>/skills/switch/SKILL.md with `agents/openai.yaml`.
     let all = world.run(&["skill", "--install", "--all"]).await;
     assert_eq!(all.exit, Exit::SUCCESS, "{all:?}");
     let codex_path = world
         .home
         .join(tug_providers::CODEX_CONFIG_DIR)
         .join("skills/switch/SKILL.md");
+    let codex_meta = world
+        .home
+        .join(tug_providers::CODEX_CONFIG_DIR)
+        .join("skills/switch/agents/openai.yaml");
     assert_eq!(std::fs::read_to_string(&codex_path).unwrap(), embedded);
+    assert_eq!(std::fs::read_to_string(&codex_meta).unwrap(), embedded_meta);
 
-    // `--dir` targets an explicit directory.
+    let repeat_codex = world.run(&["skill", "--install", "--codex"]).await;
+    assert_eq!(repeat_codex.exit, Exit::SUCCESS, "{repeat_codex:?}");
+    assert!(
+        repeat_codex.out.contains("already installed"),
+        "{}",
+        repeat_codex.out
+    );
+
+    // `--dir` targets an explicit directory with both `SKILL.md` and `agents/openai.yaml`.
     let custom_root = world.home.join("custom-skills");
     let custom_arg = custom_root.to_str().unwrap();
     let custom = world
@@ -422,12 +443,60 @@ async fn skill_install_and_uninstall_target_claude_codex_all_and_dir() {
         std::fs::read_to_string(custom_root.join("switch/SKILL.md")).unwrap(),
         embedded
     );
+    assert_eq!(
+        std::fs::read_to_string(custom_root.join("switch/agents/openai.yaml")).unwrap(),
+        embedded_meta
+    );
 
     // `--uninstall --all` removes both Claude and Codex copies cleanly.
     let removed = world.run(&["skill", "--uninstall", "--all"]).await;
     assert_eq!(removed.exit, Exit::SUCCESS, "{removed:?}");
     assert!(!claude_path.exists());
     assert!(!codex_path.exists());
+    assert!(!codex_meta.exists());
+    assert!(!codex_path.parent().unwrap().exists());
+}
+
+#[tokio::test]
+async fn skill_codex_metadata_conflicts_refuse_partial_install_or_uninstall() {
+    let embedded = include_str!("../../../../skills/switch/SKILL.md");
+    let embedded_meta = include_str!("../../../../skills/switch/agents/openai.yaml");
+    let mut world = World::new();
+    let cfg = world.home.join("custom-codex");
+    world.set("CODEX_HOME", cfg.to_str().unwrap());
+
+    let skill_file = cfg.join("skills/switch/SKILL.md");
+    let meta_file = cfg.join("skills/switch/agents/openai.yaml");
+    let installed = world.run(&["skill", "--install", "--codex"]).await;
+    assert_eq!(installed.exit, Exit::SUCCESS, "{installed:?}");
+
+    std::fs::write(&meta_file, "local meta edits\n").unwrap();
+
+    let install_conflict = world.run(&["skill", "--install", "--codex"]).await;
+    assert_eq!(
+        install_conflict.exit,
+        Exit::CONFLICT,
+        "{install_conflict:?}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&meta_file).unwrap(),
+        "local meta edits\n"
+    );
+
+    let uninstall_conflict = world.run(&["skill", "--uninstall", "--codex"]).await;
+    assert_eq!(
+        uninstall_conflict.exit,
+        Exit::CONFLICT,
+        "{uninstall_conflict:?}"
+    );
+    // Refusal must leave `SKILL.md` untouched as well.
+    assert_eq!(std::fs::read_to_string(&skill_file).unwrap(), embedded);
+
+    let forced = world
+        .run(&["skill", "--install", "--codex", "--force"])
+        .await;
+    assert_eq!(forced.exit, Exit::SUCCESS, "{forced:?}");
+    assert_eq!(std::fs::read_to_string(&meta_file).unwrap(), embedded_meta);
 }
 
 #[tokio::test]

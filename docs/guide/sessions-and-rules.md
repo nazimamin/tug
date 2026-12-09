@@ -305,7 +305,7 @@ $ tug hook uninstall --all
 
 `tug hook install` merges into existing JSON without disturbing unrelated settings or other hooks, refuses malformed JSON, and exits 4 instead of overwriting an existing non-Tug `statusLine` unless you pass `--force`.
 
-The repository also includes a `/switch` skill at `skills/switch/SKILL.md` for reading move advice, declining it (`/switch decline`), or pinning and unpinning (`/switch unpin`) the active session from inside Claude Code or Codex. Print the embedded skill with `tug skill`, or install and remove it in Claude Code (`~/.claude/skills/switch/SKILL.md`), Codex (`~/.codex/skills/switch/SKILL.md`), or a custom directory:
+The repository also includes a switch skill at `skills/switch/SKILL.md` (invoked as `/switch` in Claude Code or `$switch` in Codex) for reading move advice, declining it (`/switch decline`), or pinning and unpinning (`/switch unpin`) the active session. Print the embedded skill with `tug skill`, or install and remove it in Claude Code (`~/.claude/skills/switch/SKILL.md`), Codex (`~/.codex/skills/switch/` with `agents/openai.yaml`), or a custom directory (such as `--dir ~/.agents/skills`):
 
 ```console
 $ tug skill
@@ -315,7 +315,7 @@ $ tug skill --install --all
 $ tug skill --uninstall --all
 ```
 
-`tug skill --install` respects `CLAUDE_CONFIG_DIR` and `CODEX_HOME`, writes atomically, and exits 4 if the target is a symlink or has local edits unless you pass `--force`.
+`tug skill --install` respects `CLAUDE_CONFIG_DIR` and `CODEX_HOME`, writes `agents/openai.yaml` (`allow_implicit_invocation: false`) for Codex and `--dir` targets so Codex only runs the skill when explicitly invoked, writes atomically, and exits 4 if a target is a symlink or has local edits unless you pass `--force`.
 
 ## Client keys and usage dimensions
 
