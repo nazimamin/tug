@@ -86,10 +86,11 @@ fn provider_trait_dispatches_codex_paths_and_upgrades() {
         (
             codex.rejects_upgrade("/backend-api/codex/responses"),
             rejects_upgrade("/backend-api/codex/responses"),
+            codex.rejects_upgrade("/backend-api/codex/models"),
             codex.rejects_upgrade("/backend-api/wham/ws"),
             anth.rejects_upgrade("/v1/code/sessions/1/ws"),
         ),
-        (true, true, false, false)
+        (false, false, true, false, false)
     );
 }
 

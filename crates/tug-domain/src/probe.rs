@@ -6,7 +6,7 @@ use crate::advance::advance;
 use crate::apply::drain_credits;
 use crate::changes::{Changes, Event, Record};
 use crate::id::{AccountId, Text};
-use crate::model::{Bucket, Provider};
+use crate::model::{Bucket, Model, Provider};
 use crate::pool::Pool;
 use crate::quota::{
     CodexBucketReading, CodexModelBucket, Quota, Readings, ResetCredits, ScopedWeekly, Seen, Spend,
@@ -171,6 +171,50 @@ pub fn fresh_weekly_observations(
         });
     }
     out
+}
+
+/// Applies incremental live quota [`Readings`] (such as in-band WebSocket
+/// rate-limit events) to `account` at `now` without touching traffic counters.
+#[must_use = "the changes must be saved and the observations recorded"]
+pub fn note_readings(
+    pool: &mut Pool,
+    account: AccountId,
+    readings: &Readings,
+    model: Option<&Model>,
+    now: Time,
+) -> ProbeOutcome {
+    let thresholds = *pool.settings.thresholds();
+    let mut outcome = ProbeOutcome::default();
+    if let Some(found) = pool.account_mut(account) {
+        let before = found.quota.clone();
+        let effect = crate::quota::store(found, readings, 200, model, now);
+        if effect.quota_changed {
+            outcome.changes.records.push(Record::quota_of(found));
+            outcome
+                .changes
+                .unblocked
+                .merge(quota_unblocked(&thresholds, found, &before));
+        }
+        if effect.plan_changed {
+            outcome.changes.records.push(Record::Plan {
+                account,
+                plan: found.plan.clone(),
+            });
+        }
+        if effect.denials_cleared {
+            outcome
+                .changes
+                .events
+                .push(Event::ModelDenialsCleared { account });
+            outcome.changes.records.push(Record::rests_of(found));
+            if effect.denials_unblocked {
+                outcome.changes.unblocked.mark_shared();
+            }
+        }
+        outcome.observations = fresh_weekly_observations(found.provider, readings, &found.quota);
+    }
+    outcome.changes.append(advance(pool, now));
+    outcome
 }
 
 /// Applies a zero-spend quota probe reading to `account` at `now`. Does not

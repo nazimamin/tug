@@ -186,10 +186,10 @@ pub use tug_domain::{
     AdviceReason, AdviceRecommendation, AdviceVia, AdvisorEligibility, AffinitySnapshot,
     ApiRateLimit, AuthKind, AutoRedeemStanding, CodexRedeemPolicy, Command, DistributionMode,
     ExpiryRoutingSettings, FallbackTier, Head, MessageId, Model, ModelChoice, ModelPattern,
-    NoticeState, OnUnavailable, PoolQuotaReadings, ProfileName, Provider, RecentModel, Reply,
-    Reservation, ReserveOthers, Role, Rule, RuleColor, RuleEnd, RuleEndReason, RuleHolder, RuleId,
-    RuleName, RuleScope, SessionAdviceConfig, SessionAdviceOutcome, SessionId, StopHookAction,
-    Text, Time, When,
+    NoticeState, OnUnavailable, PoolQuotaReadings, ProfileName, Provider, Readings, RecentModel,
+    Reply, Reservation, ReserveOthers, Role, Rule, RuleColor, RuleEnd, RuleEndReason, RuleHolder,
+    RuleId, RuleName, RuleScope, SessionAdviceConfig, SessionAdviceOutcome, SessionId,
+    StopHookAction, Text, Time, When,
 };
 pub use tug_providers::{AccessToken, BackendQuota, BackendQuotaWindow, BackendQuotaWindows};
 pub use view::forecast::FleetTimelineView;

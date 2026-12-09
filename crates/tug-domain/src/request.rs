@@ -256,6 +256,16 @@ impl Attempt {
         }
     }
 
+    /// Pre-selects `account` as a single-request detour for the next
+    /// [`decide`](fn@crate::decide) call (still subject to live rules and
+    /// admission).
+    pub fn direct_detour(&mut self, account: AccountId) {
+        self.directed = Some(Directed {
+            account,
+            how: DirectedHow::Detour,
+        });
+    }
+
     /// Returns whether this attempt has retry budget remaining, bounded by the
     /// current pool account count.
     pub(crate) fn resend_left(&self, accounts: usize) -> bool {

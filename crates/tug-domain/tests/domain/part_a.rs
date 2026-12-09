@@ -14,7 +14,7 @@ use tug_domain::{
     QuotaSeries, Record, Restored, SAMPLE_INTERVAL_MS, SERIES_MAX_AGE_MS, SERIES_MAX_SAMPLES,
     SampleReading, Saved, Settings, Spend, Text, Time, WEEKLY_PERIOD_MS, WindowForecastInput,
     apply, fleet_timeline, forecast_fleet, forecast_window, note_probed_quota, note_profile,
-    outside_spend_key,
+    note_readings, outside_spend_key,
 };
 
 use crate::support::{DAY, HOUR, MINUTE, NOW, account, get, id, model, pool, used, why};
@@ -229,6 +229,66 @@ fn codex_probe_updates_buckets_plan_and_reset_credits() {
     assert_eq!(acct.quota().reset_credits().unwrap().available, 3);
     assert_eq!(outcome.observations.len(), 1);
     assert!(!outcome.observations[0].for_burn_rate);
+}
+
+#[test]
+fn note_readings_updates_codex_buckets_incrementally_without_clearing_siblings() {
+    let mut pool = pool_with_account(Provider::Codex, Plan::default());
+    let first = tug_domain::Readings {
+        five_hour: tug_domain::Stated {
+            used: Some(used(0.20)),
+            resets_at: Some(NOW + 4 * HOUR),
+            rejected: None,
+        },
+        weekly: tug_domain::Stated {
+            used: Some(used(0.35)),
+            resets_at: Some(NOW + 6 * DAY),
+            rejected: None,
+        },
+        codex: Some(Box::new(tug_domain::CodexReadings {
+            buckets: vec![CodexBucketReading {
+                slug: Text::new("spark").unwrap(),
+                name: Text::new("Spark").unwrap(),
+                used: used(0.10),
+                resets_at: Some(NOW + 6 * DAY),
+            }],
+            plan_type: Text::new("plus"),
+            active_limit: None,
+            family_rejected: false,
+        })),
+        ..tug_domain::Readings::default()
+    };
+    let _ = note_readings(&mut pool, id(1), &first, None, NOW + MINUTE);
+
+    // A second incremental reading for another bucket preserves `spark` and the
+    // existing five-hour window.
+    let second = tug_domain::Readings {
+        codex: Some(Box::new(tug_domain::CodexReadings {
+            buckets: vec![CodexBucketReading {
+                slug: Text::new("codex_pro").unwrap(),
+                name: Text::new("Codex Pro").unwrap(),
+                used: used(0.55),
+                resets_at: Some(NOW + 5 * DAY),
+            }],
+            plan_type: None,
+            active_limit: None,
+            family_rejected: false,
+        })),
+        ..tug_domain::Readings::default()
+    };
+    let _ = note_readings(&mut pool, id(1), &second, None, NOW + 2 * MINUTE);
+
+    let acct = get(&pool, 1);
+    assert_eq!(
+        acct.quota().five_hour().reading().unwrap().value(),
+        used(0.20)
+    );
+    assert_eq!(acct.quota().weekly().reading().unwrap().value(), used(0.35));
+    assert_eq!(acct.quota().codex_buckets().len(), 2);
+    assert_eq!(
+        acct.plan().codex_plan_type().map(Text::as_str),
+        Some("plus")
+    );
 }
 
 #[test]

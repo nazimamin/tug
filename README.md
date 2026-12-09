@@ -43,6 +43,7 @@ tug tui
 ## What Tug does
 
 - Multi-provider account pool: Claude OAuth subscriptions, long-lived Claude tokens, direct Anthropic API keys, Codex OAuth subscriptions, and custom OpenAI/Anthropic-compatible upstreams.
+- Native Codex WebSocket pooling: keeps Codex CLI on its persistent Responses WebSocket transport by default with warm connection reuse, live in-band quota tracking, mid-turn interrupts, transparent failover, and lossless mid-conversation account switching.
 - Quota and rate-limit routing: 5-hour and weekly quota windows (including model-family buckets), Anthropic per-minute RPM/TPM/ITPM/OTPM headers, prepaid credit balances, and pay-as-you-go spend. Runs periodic zero-spend quota probes, forecasts burn rates, paces failover storms, and supports multi-session distribution (`off`, `even`, `adaptive`, `load`).
 - Session control and rules: pin sessions to accounts (`tug pin`), reserve accounts or model families (`tug reserve`), hold models (`tug hold-model`), restrict accounts to chosen models (`tug accounts models`), configure standing rules (`tug rules`), and inspect routing decisions (`tug why`, `tug sessions timeline`).
 - Surfaces over one versioned Unix-socket control API (`schemas/openapi.json`): CLI (`tug status`, `tug quota`, `tug accounts`, `tug sessions`, `tug usage`, `tug statusline`, `tug doctor`, `tug api`, `tug callback`, `tug skill`), interactive terminal dashboard (`tug tui`), opt-in TCP control API and static web dashboard (`tug serve --control`, `tug dashboard`), and a stdio MCP server (`tug mcp`).

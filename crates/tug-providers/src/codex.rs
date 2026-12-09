@@ -8,6 +8,7 @@ pub(crate) mod quota;
 pub(crate) mod reply;
 pub(crate) mod resets;
 pub(crate) mod usage;
+pub(crate) mod websocket;
 
 pub use auth::{
     CODEX_AUTHORIZE_URL, CODEX_CALLBACK_PATH, CODEX_CALLBACK_PORT, CODEX_CALLBACK_SIGNED_IN,
@@ -29,4 +30,11 @@ pub use resets::{
 pub use usage::{
     CODEX_USAGE_URL, CodexUsageReply, codex_usage_request, codex_usage_url,
     normalize_codex_usage_payload, read_codex_usage_reply,
+};
+pub use websocket::{
+    CodexWsClientFrame, CodexWsErrorCode, CodexWsServerEvent, SEC_WEBSOCKET_ACCEPT_HEADER,
+    SEC_WEBSOCKET_KEY_HEADER, X_CODEX_TURN_STATE_HEADER, codex_ws_error_frame,
+    codex_ws_previous_response_not_found_frame, codex_ws_refusal_frame,
+    inspect_codex_ws_server_frame, read_codex_ws_client_frame, read_codex_ws_handshake_facts,
+    strip_codex_ws_turn_state,
 };

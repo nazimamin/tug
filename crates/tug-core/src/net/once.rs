@@ -22,6 +22,7 @@ use http::uri::PathAndQuery;
 use http::{HeaderMap, Request, Response, StatusCode, Uri};
 use tokio_util::sync::CancellationToken;
 use tug_config::RoutingUrl;
+use tug_domain::Provider;
 use tug_providers::{AuthRequest, Cause};
 
 use super::dial::{DIAL_TIMEOUT, Stop};
@@ -411,8 +412,50 @@ impl Connector {
         to: &Origin,
         request: Request<Chunks>,
     ) -> Result<UpgradeOutcome, Cause> {
-        let request = in_origin_form(request, to);
         let (egress, _) = self.resolve_egress(lane, to, false, false);
+        self.upgrade_raw(
+            lane,
+            to,
+            egress.as_ref(),
+            request,
+            self.limits.headers_timeout,
+        )
+        .await
+    }
+
+    /// Sends an HTTP/1.1 upgrade `request` for `provider` on `lane`, honoring
+    /// an optional per-account `custom_origin`, optional `sx.org` egress
+    /// (`use_sx`), and provider-specific `headers_timeout`.
+    ///
+    /// # Errors
+    ///
+    /// Same as [`Connector::upgrade`].
+    #[allow(clippy::too_many_arguments)]
+    pub async fn upgrade_for_target(
+        &self,
+        provider: Provider,
+        custom_origin: Option<&Origin>,
+        lane: Lane,
+        request: Request<Chunks>,
+        use_sx: bool,
+        headers_timeout: Option<Duration>,
+    ) -> Result<UpgradeOutcome, Cause> {
+        let to = custom_origin.unwrap_or_else(|| self.origin_for(provider));
+        let (egress, _) = self.resolve_egress(lane, to, true, use_sx);
+        let timeout = headers_timeout.unwrap_or(self.limits.headers_timeout);
+        self.upgrade_raw(lane, to, egress.as_ref(), request, timeout)
+            .await
+    }
+
+    async fn upgrade_raw(
+        &self,
+        lane: Lane,
+        to: &Origin,
+        egress: Option<&EgressProxy>,
+        request: Request<Chunks>,
+        headers_timeout: Duration,
+    ) -> Result<UpgradeOutcome, Cause> {
+        let request = in_origin_form(request, to);
         let exchange = async {
             let (mut sender, stop) = self
                 .dialer
@@ -420,7 +463,7 @@ impl Connector {
                     lane,
                     to,
                     None,
-                    egress.as_ref(),
+                    egress,
                     DIAL_TIMEOUT,
                     true,
                     &self.tasks,
@@ -450,7 +493,7 @@ impl Connector {
                 body: Body::own(body, stop, Some(self.limits.body_timeout)),
             }))
         };
-        let headed = tokio::time::timeout(self.limits.headers_timeout, exchange);
+        let headed = tokio::time::timeout(headers_timeout, exchange);
         tokio::select! {
             biased;
             () = self.cancel.cancelled() => Err(Cause::Aborted),

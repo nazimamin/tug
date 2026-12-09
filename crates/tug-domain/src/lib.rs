@@ -186,7 +186,7 @@ pub use pool::{Current, Narrowing, Pool, Restored, Standing};
 pub use probe::{
     AnthropicProbe, CodexProbe, ProbeOutcome, ProbedBucket, ProbedQuota, ProbedResetCredits,
     ProbedScopedWeekly, WeeklyObservation, fresh_weekly_observations, note_probed_quota,
-    note_profile,
+    note_profile, note_readings,
 };
 pub use quota::{
     ApiDimensionReading, ApiRateLimit, ApiReadings, CodexBucketReading, CodexModelBucket,

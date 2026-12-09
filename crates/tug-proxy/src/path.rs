@@ -14,6 +14,7 @@
 
 pub(crate) mod body;
 mod capture;
+mod codex_ws;
 pub(crate) mod head;
 pub(crate) mod relay;
 mod unpooled;
@@ -109,9 +110,11 @@ async fn route(
         return Ok(route_upgrade(
             shared,
             provider,
+            launch,
             tunnel_provider.is_some(),
             class,
-            client_key.as_deref(),
+            client_key,
+            request_id,
             request,
             capture,
         )
@@ -165,15 +168,18 @@ async fn refuse_connect(shared: &Shared, request: Request<Incoming>) -> Response
     body::drain_and_reply(request, shared.max_body_bytes, refusal).await
 }
 
-/// Validates an HTTP/1.1 upgrade inside an intercepted tunnel and relays
-/// client-credential upgrades, refusing pooled/Codex upgrades with 501 and
-/// misdirected tunnel hosts with 421.
+/// Validates an HTTP/1.1 upgrade request: relays client-credential upgrades,
+/// serves pooled Codex WebSocket upgrades through [`codex_ws`], refuses
+/// unsupported upgrades with 501, and refuses misdirected tunnel hosts with 421.
+#[allow(clippy::too_many_arguments)]
 async fn route_upgrade(
     shared: &Shared,
     provider: Provider,
+    launch: Option<LaunchId>,
     in_tunnel: bool,
     class: PathClass,
-    client_key: Option<&str>,
+    client_key: Option<String>,
+    request_id: Option<Text>,
     request: Request<Incoming>,
     capture: &mut Capture,
 ) -> Response<Body> {
@@ -190,12 +196,31 @@ async fn route_upgrade(
         .path_and_query()
         .map_or("", PathAndQuery::as_str);
     let rejects = tug_providers::provider(provider).rejects_upgrade(target);
-    if !rejects && request.version() == Version::HTTP_11 && class == PathClass::ClientCredential {
-        *capture = Capture::of(&request, class);
-        return upgrade::relay(shared, provider, client_key, request).await;
+    if !rejects && request.version() == Version::HTTP_11 {
+        if class == PathClass::ClientCredential {
+            *capture = Capture::of(&request, class);
+            return upgrade::relay(shared, provider, client_key.as_deref(), request).await;
+        }
+        if tug_providers::is_pooled_websocket(provider, class)
+            && is_websocket_upgrade(request.headers())
+        {
+            *capture = Capture::of(&request, class);
+            return codex_ws::serve(shared, provider, launch, client_key, request_id, request)
+                .await;
+        }
     }
     let refusal = reply::own(ProxyRefusal::Upgrade.reply());
     body::drain_and_reply(request, shared.max_body_bytes, refusal).await
+}
+
+/// True when `Upgrade` requests RFC 6455 WebSocket (case-insensitive token).
+fn is_websocket_upgrade(headers: &HeaderMap) -> bool {
+    headers.get_all(UPGRADE).iter().any(|value| {
+        value.to_str().is_ok_and(|raw| {
+            raw.split(',')
+                .any(|token| token.trim().eq_ignore_ascii_case("websocket"))
+        })
+    })
 }
 
 /// True when an upgrade inside an intercepted tunnel carries a `Host` header

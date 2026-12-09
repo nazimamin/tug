@@ -14,6 +14,7 @@ tug-core = { path = "../tug-core" }
 tug-providers = { path = "../tug-providers" }
 base64.workspace = true
 bytes.workspace = true
+futures-util.workspace = true
 getrandom.workspace = true
 http.workspace = true
 hyper = { workspace = true, features = ["http1", "http2", "server"] }
@@ -21,6 +22,7 @@ hyper-util = { workspace = true, features = ["tokio"] }
 rcgen.workspace = true
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "time"] }
 tokio-rustls.workspace = true
+tokio-tungstenite.workspace = true
 tokio-util = { workspace = true, features = ["rt"] }
 tracing.workspace = true
 

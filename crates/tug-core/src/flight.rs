@@ -156,6 +156,9 @@ struct Ticket {
     /// True for telemetry batches hidden by `proxy.event_logging = "hide"`,
     /// excluded from `decisions`, `usage_ledger`, and session counts.
     hidden_telemetry: bool,
+    /// True when a pooled WebSocket turn ended in a planned `previous_response_not_found`
+    /// account handoff, skipping `usage_ledger` and starvation penalties.
+    handoff: bool,
     /// True once the request was redirected to the client's own credential
     /// (`After::OnClientCredential`), excluded from `usage_ledger`.
     client_credential: bool,
@@ -778,6 +781,7 @@ impl Core {
             credits_recheck: false,
             redeem_tried: false,
             hidden_telemetry,
+            handoff: false,
             client_credential: false,
             last_account: None,
             counted_open: None,
@@ -1133,6 +1137,21 @@ impl Flight {
             }
             after
         })
+    }
+
+    /// Pre-selects `account` as a single-request detour for this flight's first
+    /// routing choice (still subject to live rules, pins, and admission).
+    pub fn direct_detour(&mut self, account: AccountId) {
+        self.ticket.attempt.direct_detour(account);
+    }
+
+    /// Marks this flight as a planned transport handoff (such as a pooled
+    /// Codex WebSocket `previous_response_not_found` account switch) so settling
+    /// releases all slots and open counters without incrementing starvation or
+    /// writing a phantom unserved row to `usage_ledger`.
+    pub fn end_handoff(&mut self) {
+        self.ticket.handoff = true;
+        self.end(End::ClientLeft { usage: None });
     }
 
     /// Gives back the slot of the request that was to go out with `lease` and
@@ -1757,7 +1776,7 @@ impl Ticket {
         end: &End,
         client_limit_micro: Option<u64>,
     ) {
-        if self.hidden_telemetry {
+        if self.hidden_telemetry || self.handoff {
             return;
         }
         let duration_ms = u64::try_from((now - self.started_at).as_millis()).unwrap_or(0);

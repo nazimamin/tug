@@ -143,12 +143,17 @@ pub use codex::{
     CODEX_STORED_LOGIN_FILE, CODEX_TOKEN_ENDPOINT, CODEX_USAGE_URL, CodexAnswer, CodexCallback,
     CodexPaste, CodexPasteRefusal, CodexResetConsume, CodexResetConsumeReply, CodexResetDetails,
     CodexResetDetailsReply, CodexSignIn, CodexStoredLogin, CodexTokenReply, CodexUsageReply,
-    CodexWindow, classify_codex_failed_body, classify_codex_reply, codex_refresh_request,
+    CodexWindow, CodexWsClientFrame, CodexWsErrorCode, CodexWsServerEvent,
+    SEC_WEBSOCKET_ACCEPT_HEADER, SEC_WEBSOCKET_KEY_HEADER, X_CODEX_TURN_STATE_HEADER,
+    classify_codex_failed_body, classify_codex_reply, codex_refresh_request,
     codex_reset_consume_request, codex_reset_consume_url, codex_reset_credits_request,
     codex_reset_credits_url, codex_unsupported_model, codex_usage_request, codex_usage_url,
-    codex_warmup_auth_json, normalize_codex_usage_payload, read_codex_quota,
-    read_codex_reset_consume_reply, read_codex_reset_details_reply, read_codex_stored_login,
-    read_codex_token_reply, read_codex_usage_reply, wants_codex_body, window_bucket,
+    codex_warmup_auth_json, codex_ws_error_frame, codex_ws_previous_response_not_found_frame,
+    codex_ws_refusal_frame, inspect_codex_ws_server_frame, normalize_codex_usage_payload,
+    read_codex_quota, read_codex_reset_consume_reply, read_codex_reset_details_reply,
+    read_codex_stored_login, read_codex_token_reply, read_codex_usage_reply,
+    read_codex_ws_client_frame, read_codex_ws_handshake_facts, strip_codex_ws_turn_state,
+    wants_codex_body, window_bucket,
 };
 pub use credit::{
     ADMIN_API_VERSION, COST_REPORT_MAX_PAGES, COST_REPORT_PAGE_LIMIT, COST_REPORT_PATH,
@@ -171,7 +176,8 @@ pub use own_reply::{
 };
 pub use path::{
     CODEX_PREFIX, PathClass, PathShape, classification_form, classify_codex_path, classify_path,
-    is_messages_path, is_valid_upgrade_target, path_shape, provider_for_path, rejects_upgrade,
+    is_messages_path, is_pooled_websocket, is_valid_upgrade_target, path_shape, provider_for_path,
+    rejects_upgrade,
 };
 pub use plan::{plan_weight, subscription_name};
 pub use pricing::{
@@ -218,7 +224,8 @@ pub use transport::Cause;
 pub use upstream::{
     API_KEY_HEADER, CORRELATION_HEADER, OutgoingBody, ReplyHead, Upstream, UpstreamBody,
     WirePolicy, apply_pool_quota_headers, client_headers, client_refresh_headers,
-    is_reserved_dimension_header, prepare, prepare_api_key, prepare_codex, reply_head,
+    codex_ws_template_headers, is_reserved_dimension_header, prepare, prepare_api_key,
+    prepare_codex, prepare_codex_ws_reply_headers, prepare_codex_ws_upgrade, reply_head,
     strip_extra_headers, strip_nominated_hop_headers, strip_overage_headers, upgrade_reply_headers,
     upgrade_reply_headers_with, upgrade_request_headers,
 };

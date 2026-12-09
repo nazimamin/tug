@@ -498,12 +498,12 @@ async fn codex_mitm_conditional_interception_terminal_only_passthrough_501_and_4
     );
     assert!(fake_anthropic.requests().is_empty());
 
-    // Codex WebSocket upgrade on /backend-api/codex/responses -> 501 Not Implemented.
+    // Non-completion Codex WebSocket upgrade on /backend-api/codex/models -> 501 Not Implemented.
     let (ws_status, ws_text) = mitm_raw_http(
         running.proxy(),
         running.authority_certificate(),
         "chatgpt.com",
-        "GET /backend-api/codex/responses HTTP/1.1\r\n\
+        "GET /backend-api/codex/models HTTP/1.1\r\n\
          Host: chatgpt.com\r\n\
          Connection: Upgrade\r\n\
          Upgrade: websocket\r\n\

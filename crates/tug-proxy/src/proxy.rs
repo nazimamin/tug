@@ -1,18 +1,19 @@
 //! Proxy listener settings, TCP socket setup, and connection accept loop.
 
+use std::collections::VecDeque;
 use std::fmt;
 use std::io;
 use std::net::SocketAddr;
 use std::num::{NonZeroU64, NonZeroUsize};
-use std::sync::Arc;
-use std::time::Duration;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use tokio::net::{TcpListener, TcpSocket, TcpStream};
 use tokio::sync::Semaphore;
 use tokio_rustls::TlsAcceptor;
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
-use tug_core::Core;
+use tug_core::{AccountId, Core, SessionId};
 
 use crate::authority::Authority;
 use crate::conn;
@@ -117,6 +118,51 @@ pub(crate) struct Shared {
     pub(crate) cut: CancellationToken,
     /// Opt-in per-request file logger (`--log-to DIR`), when enabled.
     pub(crate) logger: Option<Arc<RequestLogger>>,
+    /// Short-lived pooled WebSocket account handoff hints (`session -> target
+    /// account`) linking a `previous_response_not_found` close on WS #1 to the
+    /// immediate WS #2 reconnect so per-minute RPM pauses do not stall the
+    /// detoured turn.
+    pub(crate) ws_handoffs: Arc<WsHandoffs>,
+}
+
+const WS_HANDOFF_TTL: Duration = Duration::from_secs(10);
+const WS_HANDOFF_MAX: usize = 32;
+
+struct WsHandoffEntry {
+    session: Option<SessionId>,
+    account: AccountId,
+    expires_at: Instant,
+}
+
+/// Bounded short-lived handoff table pairing an incremental WebSocket reset
+/// with the client's immediate reconnect.
+#[derive(Default)]
+pub(crate) struct WsHandoffs {
+    entries: Mutex<VecDeque<WsHandoffEntry>>,
+}
+
+impl WsHandoffs {
+    pub(crate) fn record(&self, session: Option<SessionId>, account: AccountId) {
+        let now = Instant::now();
+        let mut guard = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.retain(|e| e.expires_at > now && e.session != session);
+        if guard.len() >= WS_HANDOFF_MAX {
+            guard.pop_front();
+        }
+        guard.push_back(WsHandoffEntry {
+            session,
+            account,
+            expires_at: now + WS_HANDOFF_TTL,
+        });
+    }
+
+    pub(crate) fn take(&self, session: Option<&SessionId>) -> Option<AccountId> {
+        let now = Instant::now();
+        let mut guard = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.retain(|e| e.expires_at > now);
+        let pos = guard.iter().position(|e| e.session.as_ref() == session)?;
+        guard.remove(pos).map(|e| e.account)
+    }
 }
 
 impl Proxy {
@@ -171,6 +217,7 @@ impl Proxy {
             stop,
             cut,
             logger,
+            ws_handoffs: Arc::new(WsHandoffs::default()),
         };
         Ok(Proxy {
             listener,

@@ -1572,6 +1572,22 @@ impl Core {
             .unwrap_or(configured)
     }
 
+    /// Records live in-band quota readings observed on a pooled Codex
+    /// WebSocket frame without clearing sibling buckets, updating burn-rate
+    /// learners and outside-spend tracking.
+    pub fn note_codex_readings(
+        &self,
+        account: AccountId,
+        readings: &tug_domain::Readings,
+        model: Option<&tug_domain::Model>,
+    ) {
+        self.with(|state, changed, now| {
+            let outcome = tug_domain::note_readings(&mut state.pool, account, readings, model, now);
+            changed.absorb(outcome.changes);
+            state.observe_weekly(changed, account, &outcome.observations, now);
+        });
+    }
+
     pub(crate) fn inner(&self) -> &Inner {
         &self.inner
     }

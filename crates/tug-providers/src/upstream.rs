@@ -34,6 +34,11 @@ const PROXY_CONNECTION: HeaderName = HeaderName::from_static("proxy-connection")
 const HTTP2_SETTINGS: HeaderName = HeaderName::from_static("http2-settings");
 const X_API_KEY: HeaderName = API_KEY_HEADER;
 const CHATGPT_ACCOUNT_ID: HeaderName = HeaderName::from_static("chatgpt-account-id");
+const X_CODEX_TURN_STATE: HeaderName = HeaderName::from_static("x-codex-turn-state");
+const SEC_WEBSOCKET_KEY: HeaderName = HeaderName::from_static("sec-websocket-key");
+const SEC_WEBSOCKET_ACCEPT: HeaderName = HeaderName::from_static("sec-websocket-accept");
+const SEC_WEBSOCKET_VERSION: HeaderName = HeaderName::from_static("sec-websocket-version");
+const SEC_WEBSOCKET_EXTENSIONS: HeaderName = HeaderName::from_static("sec-websocket-extensions");
 
 /// Prefix of overage rate-limit headers stripped on pooled replies when
 /// [`WirePolicy::strip_overage_headers`] is set.
@@ -785,6 +790,90 @@ pub fn upgrade_reply_headers_with(headers: &HeaderMap, strip_overage: bool) -> H
     }
     if down.contains_key(UPGRADE) {
         down.insert(CONNECTION, HeaderValue::from_static("upgrade"));
+    }
+    down
+}
+
+/// Sanitizes a client's Codex WebSocket upgrade headers into a reusable
+/// template for initial and failover upstream handshakes.
+///
+/// Drops client credentials, `chatgpt-account-id`, `x-codex-turn-state`,
+/// `sec-websocket-*`, hop-by-hop headers, `content-length`, and any configured
+/// usage-dimension headers in `strip_headers`.
+#[must_use]
+pub fn codex_ws_template_headers(headers: &HeaderMap, strip_headers: &[HeaderName]) -> HeaderMap {
+    let nominated = nominated_connection_headers(headers);
+    let mut template = HeaderMap::with_capacity(headers.len());
+    for (name, value) in headers {
+        let drop_specific = UPGRADE_REQUEST_DROPPED.contains(name)
+            || CLIENT_CREDENTIALS.contains(name)
+            || *name == CHATGPT_ACCOUNT_ID
+            || *name == X_CODEX_TURN_STATE
+            || *name == CONTENT_LENGTH
+            || *name == UPGRADE
+            || is_websocket_header(name)
+            || strip_headers.contains(name);
+        let nominated_hop = is_nominated_hop(&nominated, name, &UPGRADE_REQUEST_PROTECTED);
+        if !drop_specific && !nominated_hop {
+            template.append(name, copied(name, value));
+        }
+    }
+    template
+}
+
+/// Builds upstream HTTP/1.1 WebSocket upgrade headers for a pooled Codex
+/// account from a sanitized `template` produced by [`codex_ws_template_headers`].
+///
+/// Injects pooled `authorization`, optional `chatgpt-account-id`, `upgrade:
+/// websocket`, `connection: upgrade`, `sec-websocket-version: 13`, and a fresh
+/// `sec-websocket-key`. Omits `sec-websocket-extensions` so frames stay
+/// uncompressed UTF-8 JSON.
+#[must_use]
+pub fn prepare_codex_ws_upgrade(
+    template: &HeaderMap,
+    token: &AccessToken,
+    account_id: Option<&str>,
+    ws_key: &str,
+    policy: WirePolicy,
+) -> HeaderMap {
+    let mut up = HeaderMap::with_capacity(template.len() + 6);
+    for (name, value) in template {
+        if *name == COOKIE && !policy.forward_cookies {
+            continue;
+        }
+        up.append(name, copied(name, value));
+    }
+    up.insert(AUTHORIZATION, token.bearer().clone());
+    if let Some(id) = account_id.and_then(|raw| HeaderValue::from_str(raw).ok()) {
+        up.insert(CHATGPT_ACCOUNT_ID, id);
+    }
+    up.insert(UPGRADE, HeaderValue::from_static("websocket"));
+    up.insert(CONNECTION, HeaderValue::from_static("upgrade"));
+    up.insert(SEC_WEBSOCKET_VERSION, HeaderValue::from_static("13"));
+    if let Ok(key) = HeaderValue::from_str(ws_key) {
+        up.insert(SEC_WEBSOCKET_KEY, key);
+    }
+    up
+}
+
+/// Builds the downstream `101 Switching Protocols` headers for a pooled Codex
+/// WebSocket client from upstream's handshake response headers.
+///
+/// Replaces `sec-websocket-accept` with `client_accept_key` (derived from the
+/// client's own `sec-websocket-key`) and strips `sec-websocket-extensions`
+/// because Tug negotiates uncompressed framing.
+#[must_use]
+pub fn prepare_codex_ws_reply_headers(
+    upstream_headers: &HeaderMap,
+    client_accept_key: &str,
+    strip_overage: bool,
+) -> HeaderMap {
+    let mut down = upgrade_reply_headers_with(upstream_headers, strip_overage);
+    down.remove(SEC_WEBSOCKET_EXTENSIONS);
+    down.insert(UPGRADE, HeaderValue::from_static("websocket"));
+    down.insert(CONNECTION, HeaderValue::from_static("upgrade"));
+    if let Ok(accept) = HeaderValue::from_str(client_accept_key) {
+        down.insert(SEC_WEBSOCKET_ACCEPT, accept);
     }
     down
 }

@@ -111,11 +111,27 @@ pub fn provider_for_path(target: &str) -> tug_domain::Provider {
 }
 
 /// Whether a WebSocket `Upgrade` request for `target` must be refused with `501
-/// Not Implemented`: Codex inference over WebSocket cannot be pooled, so
-/// refusing forces Codex CLI to fall back to HTTPS.
+/// Not Implemented`.
+///
+/// Anthropic paths and Codex `/responses` completions allow WebSocket upgrades
+/// (client-credential paths relay directly; Codex `/responses` runs through the
+/// pooled WebSocket switchboard). Other Codex paths cannot be upgraded.
 #[must_use]
 pub fn rejects_upgrade(target: &str) -> bool {
-    provider_for_path(target) != tug_domain::Provider::Anthropic
+    if provider_for_path(target) == tug_domain::Provider::Anthropic {
+        return false;
+    }
+    !matches!(
+        classify_codex_path(&Method::GET, target),
+        Ok(PathClass::Completion)
+    )
+}
+
+/// Whether `(provider, class)` uses Tug's pooled WebSocket switchboard rather
+/// than the client-credential byte relay.
+#[must_use]
+pub fn is_pooled_websocket(provider: tug_domain::Provider, class: PathClass) -> bool {
+    provider == tug_domain::Provider::Codex && class == PathClass::Completion
 }
 
 /// Whether `target` is a safe origin-form path for a base-URL WebSocket

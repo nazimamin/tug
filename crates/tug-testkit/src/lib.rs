@@ -97,7 +97,10 @@ mod wire;
 pub use account::{Account, AccountId, Quota, Tokens, Usage, Window};
 pub use callback::{CallbackRecorded, CallbackRow, FakeCallback};
 pub use clock::{Clock, TestClock};
-pub use codex::{CodexAccount, CodexHeaders, CodexRecorded, CodexReply, FakeCodex, codex_id_token};
+pub use codex::{
+    CodexAccount, CodexHeaders, CodexRecorded, CodexReply, CodexWsRecorded, CodexWsTurn, FakeCodex,
+    codex_id_token,
+};
 pub use error::Error;
 pub use gate::Gate;
 pub use log::{LogCapture, LogLines};

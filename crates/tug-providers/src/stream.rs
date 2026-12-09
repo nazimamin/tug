@@ -85,7 +85,7 @@ const SSE_UNCOMMITTED_EVENTS: [&str; 3] = [
 ];
 
 impl StreamFailure {
-    fn from_code(code: &str, codex: bool) -> StreamFailure {
+    pub(crate) fn from_code(code: &str, codex: bool) -> StreamFailure {
         let table = if codex {
             &FAILURE_CODES[..]
         } else {
@@ -333,6 +333,19 @@ impl Usage {
                 Some(_) | None => {}
             }
         }
+        Self::from_codex_counts(Some(prompt), Some(output), cached)
+    }
+
+    /// Builds a disjoint [`Usage`] from OpenAI Responses API token counts,
+    /// subtracting `min(cached, input)` into `cache_read` and returning `None`
+    /// when both input and output are 0.
+    pub(crate) fn from_codex_counts(
+        total_input: Option<u64>,
+        output: Option<u64>,
+        cached: u64,
+    ) -> Option<Usage> {
+        let prompt = total_input.unwrap_or(0);
+        let output = output.unwrap_or(0);
         if prompt == 0 && output == 0 {
             return None;
         }

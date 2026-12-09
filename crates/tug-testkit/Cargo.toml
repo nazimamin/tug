@@ -12,9 +12,12 @@ publish.workspace = true
 server = ["dep:tug", "dep:tug-client", "dep:tug-protocol"]
 
 [dependencies]
+futures-util.workspace = true
+http.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["net", "rt", "sync", "time"] }
+tokio-tungstenite.workspace = true
 hyper = { workspace = true, features = ["http1", "server"] }
 hyper-util = { workspace = true, features = ["tokio"] }
 sha2.workspace = true

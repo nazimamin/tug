@@ -6,7 +6,7 @@ Tug ships as one binary (`tug`) built as a Rust workspace with one-way dependenc
 
 `tug serve` runs two servers around one shared core:
 
-- The proxy (`tug-proxy`) handles HTTP/1.1 base-URL traffic and HTTPS MITM `CONNECT` tunnels (HTTP/1.1 and HTTP/2) on `127.0.0.1:3457` by default. For each request, it asks the core for a `Flight`, forwards the request to the chosen provider or custom upstream, streams the response back, and reports headers, usage, and errors to the core. The proxy listener serves no control routes.
+- The proxy (`tug-proxy`) handles HTTP/1.1 base-URL traffic, pooled Codex Responses WebSockets, and HTTPS MITM `CONNECT` tunnels (HTTP/1.1 and HTTP/2) on `127.0.0.1:3457` by default. For each request or WebSocket turn, it asks the core for a `Flight`, forwards traffic to the chosen provider or custom upstream, streams responses back, and reports headers, in-band quota readings, usage, and errors to the core. The proxy listener serves no control routes.
 - The control API (`tug-api`) serves versioned JSON endpoints under `/v1` (revision 15) and a replayable server-sent events stream (`GET /v1/events`) over a `0600` Unix domain socket (`~/.local/state/tug/tug.sock`). An opt-in TCP control listener (`--control` or `[control]` in `config.toml`) can expose `/v1/*`, the static web dashboard (`apps/dashboard/`), and read-only CLIProxyAPI usage routes (`/v0/management/*`).
 - The core (`tug-core`) owns live pool state behind a lock, delegates routing decisions to pure functions in `tug-domain`, manages OAuth refresh and sign-in flows, tracks sessions and launches, runs background probes and upkeep, and publishes state changes to `tug-store` and SSE subscribers.
 

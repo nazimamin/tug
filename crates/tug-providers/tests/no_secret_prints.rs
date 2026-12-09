@@ -33,12 +33,15 @@ use tug_providers::{
     SignIn, StreamScanner, TOKEN_ENDPOINT, TokenReply, USAGE_URL, WirePolicy,
     claude_reset_claim_request, claude_reset_claim_url, claude_reset_status_request,
     client_headers, codex_refresh_request, codex_reset_consume_request,
-    codex_reset_credits_request, codex_usage_request, path_shape, prepare, prepare_api_key,
-    prepare_codex, profile_request, read_claude_reset_claim_reply, read_claude_reset_status_reply,
-    read_codex_request, read_codex_reset_consume_reply, read_codex_reset_details_reply,
-    read_codex_stored_login, read_codex_token_reply, read_codex_usage_reply, read_profile,
-    read_request, read_stored_login, read_token_reply, read_usage_reply, refresh_request,
-    reply_head, upgrade_reply_headers, upgrade_request_headers, usage_request,
+    codex_reset_credits_request, codex_usage_request, codex_ws_template_headers,
+    inspect_codex_ws_server_frame, path_shape, prepare, prepare_api_key, prepare_codex,
+    prepare_codex_ws_reply_headers, prepare_codex_ws_upgrade, profile_request,
+    read_claude_reset_claim_reply, read_claude_reset_status_reply, read_codex_request,
+    read_codex_reset_consume_reply, read_codex_reset_details_reply, read_codex_stored_login,
+    read_codex_token_reply, read_codex_usage_reply, read_codex_ws_client_frame,
+    read_codex_ws_handshake_facts, read_profile, read_request, read_stored_login, read_token_reply,
+    read_usage_reply, refresh_request, reply_head, upgrade_reply_headers, upgrade_request_headers,
+    usage_request,
 };
 
 const ACCESS_TOKEN: &str = "MARK-ACCESS-TOKEN";
@@ -52,7 +55,7 @@ const EMAIL: &str = "mark-address@example.com";
 const REPLY: &str = "MARK-REPLY-TEXT";
 
 /// The public types that need no check, each with the reason.
-const HOLDS_NOTHING_SECRET: [(&str, &str); 41] = [
+const HOLDS_NOTHING_SECRET: [(&str, &str); 42] = [
     ("AccountUuid", "an account's ID, which the status shows"),
     (
         "CliProxyUrlTarget",
@@ -103,6 +106,10 @@ const HOLDS_NOTHING_SECRET: [(&str, &str); 41] = [
     (
         "CodexWindow",
         "five-hour or weekly window label, no data from outside",
+    ),
+    (
+        "CodexWsErrorCode",
+        "closed enum of retryable Codex WebSocket error codes; holds no input text",
     ),
     ("Head", "a stream head's verdict, no data from outside"),
     (
@@ -596,6 +603,38 @@ fn requests_and_replies(harness: &mut Harness) {
         format!(r#"data: {{"type":"response.output_text.delta","delta":"{REPLY}"#).as_bytes(),
     );
     harness.debug(&codex_sse);
+
+    let ws_template = codex_ws_template_headers(&headers, &[]);
+    harness.debug(&ws_template);
+    let ws_up = prepare_codex_ws_upgrade(
+        &ws_template,
+        &token,
+        Some(account.as_str()),
+        "dGhlIHNhbXBsZSBub25jZQ==",
+        WirePolicy::pooled(true, true, true),
+    );
+    harness.debug(&ws_up);
+    harness.debug(&prepare_codex_ws_reply_headers(
+        &reply,
+        "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+        true,
+    ));
+    harness.debug(&read_codex_ws_handshake_facts(&headers));
+    let ws_client_frame = read_codex_ws_client_frame(
+        &format!(
+            r#"{{"type":"response.create","model":"gpt-5.4","previous_response_id":"resp_1","input":[{{"role":"user","content":"{PROMPT}"}}]}}"#
+        ),
+        &headers,
+    );
+    harness.debug(&ws_client_frame);
+    let ws_server_event = inspect_codex_ws_server_frame(
+        &format!(
+            r#"{{"type":"codex.response.metadata","headers":{{"set-cookie":"__cf_bm={SET_COOKIE}","x-codex-primary-used-percent":"25"}},"delta":"{REPLY}"}}"#
+        ),
+        None,
+        tug_providers::ReplyTo::new(&Method::POST, &HeaderMap::new(), true),
+    );
+    harness.debug(&ws_server_event);
 
     let own = ProxyRefusal::BodyTooLarge.reply();
     let printed = format!("{own:?} {own:#?}");

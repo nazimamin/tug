@@ -166,6 +166,28 @@ pub struct RequestFacts {
 }
 
 impl RequestFacts {
+    /// Builds [`RequestFacts`] for a Codex WebSocket handshake or
+    /// `response.create` frame.
+    pub(crate) fn codex_ws(
+        session: Option<SessionId>,
+        caller: Option<CallerId>,
+        role: Role,
+        model: Option<Model>,
+        effort: Option<Text>,
+    ) -> RequestFacts {
+        RequestFacts {
+            session,
+            caller,
+            role,
+            model,
+            advisor: None,
+            effort,
+            streams: true,
+            thread: Thread::None,
+            digest: None,
+        }
+    }
+
     /// The client's session, when it sent a well-formed session ID. A malformed
     /// one counts as none and is not refused.
     #[must_use]

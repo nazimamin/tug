@@ -56,6 +56,9 @@ ruzstd = "0.9.1"
 flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
 # Resolves IANA timezones and DST transitions from the OS zoneinfo database (tug-config and tug-core only).
 jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+# RFC 6455 WebSocket framing for pooled Codex WebSocket proxying and fake upstream tests (tug-proxy, tug-testkit, tests).
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["sink"] }
 
 # Compile third-party dependencies with optimizations in dev/test builds while
 # keeping workspace crates unoptimized for fast incremental rebuilds.
