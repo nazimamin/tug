@@ -30,4 +30,8 @@ jobs:
             echo "::warning title=Verifier files modified::This pull request edits verification or policy files: $(echo "$changed" | tr '\n' ' ')"
           fi
       - run: rustup toolchain install
-      - run: cargo xtask ci
+      - name: Run CI
+        env:
+          CARGO_INCREMENTAL: "0"
+          CARGO_PROFILE_DEV_DEBUG: line-tables-only
+        run: cargo xtask ci

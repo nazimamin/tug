@@ -60,10 +60,12 @@ jiff = { version = "0.2", default-features = false, features = ["std", "tz-syste
 tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
 futures-util = { version = "0.3.34", default-features = false, features = ["sink"] }
 
-# Compile third-party dependencies with optimizations in dev/test builds while
-# keeping workspace crates unoptimized for fast incremental rebuilds.
+# Compile third-party dependencies with optimizations and without debuginfo in
+# dev/test builds while keeping workspace crates unoptimized for fast builds
+# and compact Linux test binaries.
 [profile.dev.package."*"]
 opt-level = 2
+debug = 0
 
 # Keep the release profile at default `opt-level = 3` with full LTO and a single
 # codegen unit so hot-path proxy, core, provider, domain chooser, JSON, TLS,
