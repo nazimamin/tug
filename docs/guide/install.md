@@ -2,21 +2,30 @@
 
 Tug is a proxy that runs on your own machine and pools your Claude and Codex subscription accounts. Claude Code and Codex CLI send their requests through it, and Tug chooses the account that serves each one. When an account runs low on quota, the next request goes to another account and your session carries on.
 
-This page takes you from the source code to a first session: you build `tug`, write a config file, start the server, sign an account in, and start Claude Code or Codex through the pool.
+This page takes you to a first session: you install `tug`, write a config file, start the server, sign an account in, and start Claude Code or Codex through the pool.
 
 ## What you need
 
 - macOS on Apple silicon, or Linux. Tug does not run on Windows.
-- Rust, installed with [rustup](https://rustup.rs). The repository names its toolchain in `rust-toolchain.toml`, and rustup fetches that version the first time you build.
-- A C compiler. The build compiles C code, including jemalloc, the memory allocator the program uses. On macOS, install the Xcode command line tools with `xcode-select --install`. On Linux, install `gcc` or `clang` from your distribution's packages.
 - Claude Code (`claude`), Codex CLI (`codex`), or both on your `PATH`.
-- At least one Claude subscription account (such as Pro or Max) or Codex subscription account (such as Plus or Pro).
+- At least one Claude subscription account (such as Pro or Max), Anthropic API key, or Codex subscription account (such as Plus or Pro).
+- Only if building from source: Rust via [rustup](https://rustup.rs) (`rust-toolchain.toml` pins the version) and a C compiler (`xcode-select --install` on macOS, or `gcc` / `clang` on Linux) for bundled SQLite and jemalloc.
 
 ## Build and install
 
-Prebuilt binaries for macOS (Apple silicon) and Linux (`x86_64` and `arm64`) are published on [GitHub Releases](https://github.com/nazimamin/tug/releases). Download the tarball for your platform, verify it against `SHA256SUMS.txt`, and place `tug` on your `PATH`.
+Install a prebuilt binary for macOS (Apple silicon) or Linux (`x86_64` and `arm64`) with Homebrew:
 
-To install from source directly from GitHub, run `cargo install --locked --git https://github.com/nazimamin/tug tug`. From a local clone of the repository:
+```sh
+brew install nazimamin/tap/tug
+```
+
+Or run the shell installer, which detects your platform, verifies `SHA256SUMS.txt`, and installs `tug` into `~/.local/bin` (override with `TUG_INSTALL_DIR` or pin a release with `TUG_VERSION=v0.1.0`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nazimamin/tug/main/install.sh | sh
+```
+
+You can also download the release tarball and `SHA256SUMS.txt` directly from [GitHub Releases](https://github.com/nazimamin/tug/releases), or build from source (`cargo install --locked --git https://github.com/nazimamin/tug --tag v0.1.0 tug`). From a local clone of the repository:
 
 ```console
 $ cargo install --path crates/tug

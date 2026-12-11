@@ -12,12 +12,22 @@ Claude Code and Codex CLI send requests through Tug. When an account approaches 
 
 ## Quick start
 
-Download a prebuilt binary for macOS (Apple silicon) or Linux (`x86_64` / `arm64`) from [GitHub Releases](https://github.com/nazimamin/tug/releases), extract `tug` onto your `PATH`, and check with `tug --version`.
-
-Or build from source (requires Rust via [rustup](https://rustup.rs) and a C compiler for jemalloc):
+Install with Homebrew (macOS Apple silicon and Linux):
 
 ```sh
-cargo install --locked --git https://github.com/nazimamin/tug tug
+brew install nazimamin/tap/tug
+```
+
+Or install the latest prebuilt binary directly with the shell installer (verifies `SHA256SUMS.txt` and installs to `~/.local/bin`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nazimamin/tug/main/install.sh | sh
+```
+
+You can also download a tarball directly from [GitHub Releases](https://github.com/nazimamin/tug/releases), or build from source (requires Rust via [rustup](https://rustup.rs) and a C compiler for jemalloc):
+
+```sh
+cargo install --locked --git https://github.com/nazimamin/tug --tag v0.1.0 tug
 ```
 
 You also need Claude Code (`claude`) or Codex CLI (`codex`) on your `PATH`.
