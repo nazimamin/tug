@@ -629,7 +629,7 @@ pub struct Start {
     /// Current Monday-UTC week spend in microdollars per named client key,
     /// read from `usage_ledger` on startup to seed the weekly spend limiter.
     pub weekly_client_spend: Vec<(String, u64)>,
-    /// Optional custom keep-warm runner (defaults to spawning `claude -p --bare`).
+    /// Optional custom keep-warm runner (defaults to spawning `claude -p --bare --no-session-persistence`).
     pub warmup_runner: Option<WarmupRunner>,
     /// Where pooled Anthropic requests go: the provider's API, or the fake's
     /// under `test.upstream`.

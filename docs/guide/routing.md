@@ -293,7 +293,7 @@ Tug refuses any routing or upstream proxy address that points back at its own li
 
 Keep-warm starts the 5-hour session clock on idle Claude and Codex OAuth accounts before you need them. It is off by default (`pool.warmup_seconds = 0`).
 
-When a sweep runs, Tug registers an ephemeral single-account launch in memory for each eligible idle account whose 5-hour window is not running and sends one short turn through the local proxy, one account at a time: `claude -p --bare --model haiku --output-format text hi` for Claude accounts, and `codex --no-daemon exec --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules --sandbox read-only --color never hi` inside a temporary `CODEX_HOME` for Codex accounts. Accounts whose 5-hour window is already running, that use a weekly-only plan, or that are disabled, resting, or in error are skipped.
+When a sweep runs, Tug registers an ephemeral single-account launch in memory for each eligible idle account whose 5-hour window is not running and sends one short turn through the local proxy, one account at a time: `claude -p --bare --no-session-persistence --model haiku --output-format text hi` for Claude accounts, and `codex --no-daemon exec --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules --sandbox read-only --color never hi` inside a temporary `CODEX_HOME` for Codex accounts. Accounts whose 5-hour window is already running, that use a weekly-only plan, or that are disabled, resting, or in error are skipped.
 
 Inspect the scheduler, trigger an immediate sweep, or set a periodic or calendar schedule:
 

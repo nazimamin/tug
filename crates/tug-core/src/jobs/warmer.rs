@@ -878,17 +878,22 @@ pub(crate) fn default_warmup_runner() -> WarmupRunner {
     })
 }
 
+fn claude_warmup_args<'a>(model: Option<&'a str>, prompt: &'a str) -> Vec<&'a str> {
+    let mut args = vec!["-p", "--bare", "--no-session-persistence"];
+    if let Some(model) = model {
+        args.extend(["--model", model]);
+    }
+    args.extend(["--output-format", "text", prompt]);
+    args
+}
+
 async fn run_claude_subprocess(spec: WarmupSpec, cancel: CancellationToken) -> Result<i32, String> {
     if cancel.is_cancelled() {
         return Err("warm-up aborted".to_owned());
     }
     let binary = resolve_claude_command();
     let mut cmd = Command::new(&binary);
-    cmd.args(["-p", "--bare"]);
-    if let Some(model) = spec.model {
-        cmd.args(["--model", model]);
-    }
-    cmd.args(["--output-format", "text", spec.prompt])
+    cmd.args(claude_warmup_args(spec.model, spec.prompt))
         .env("ANTHROPIC_BASE_URL", &spec.base_url)
         .env("ANTHROPIC_API_KEY", "tug-warm")
         .env_remove("CLAUDECODE")
@@ -1069,4 +1074,37 @@ fn resolve_command_in(
         }
     }
     PathBuf::from(binary)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn claude_warmup_args_disable_session_persistence() {
+        assert_eq!(
+            claude_warmup_args(Some(WARMUP_MODEL), WARMUP_PROMPT),
+            [
+                "-p",
+                "--bare",
+                "--no-session-persistence",
+                "--model",
+                "haiku",
+                "--output-format",
+                "text",
+                "hi",
+            ]
+        );
+        assert_eq!(
+            claude_warmup_args(None, WARMUP_PROMPT),
+            [
+                "-p",
+                "--bare",
+                "--no-session-persistence",
+                "--output-format",
+                "text",
+                "hi",
+            ]
+        );
+    }
 }
