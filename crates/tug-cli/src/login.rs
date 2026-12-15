@@ -436,12 +436,9 @@ pub(crate) fn read_secret_line(
         context.prompt(&Line::of(prompt));
     }
     let _guard = tty.then(EchoGuard::disable_if_tty).flatten();
-    let mut input = context.take_input();
-    let mut raw = Vec::new();
-    let read = input.read_until(b'\n', &mut raw)?;
-    if read == 0 {
+    let Some(raw) = context.read_input_bytes_line()? else {
         return Ok(None);
-    }
+    };
     let text = String::from_utf8_lossy(&raw);
     let trimmed = text.trim();
     if trimmed.is_empty() {

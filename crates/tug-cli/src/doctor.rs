@@ -258,7 +258,7 @@ fn check_accounts(accounts: &[Account], now_ms: i64) -> Check {
         return Check {
             name: "accounts",
             status: CheckStatus::Warn,
-            detail: Text::new("no accounts configured (run `tug login` or `tug login --codex`)"),
+            detail: Text::new("no accounts configured (run `tug setup` or `tug login`)"),
         };
     }
     let mut errored = 0_usize;

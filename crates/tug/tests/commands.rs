@@ -720,6 +720,7 @@ async fn the_help_lists_every_command_and_wrong_usage_is_exit_2() {
     assert_eq!(
         named,
         [
+            "setup",
             "serve",
             "tui",
             "dashboard",

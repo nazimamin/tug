@@ -80,6 +80,23 @@ impl Failure {
     }
 }
 
+/// Returns `(claude_installed, codex_installed)` for the `/switch` skill
+/// without modifying any files.
+pub(crate) fn installed_status(context: &Context) -> (bool, bool) {
+    let has = |base: Option<PathBuf>| {
+        base.is_some_and(|dir| {
+            dir.join("skills")
+                .join(SKILL_DIR_NAME)
+                .join(SKILL_FILE_NAME)
+                .is_file()
+        })
+    };
+    (
+        has(fs_edit::claude_config_dir(context)),
+        has(fs_edit::codex_config_dir(context)),
+    )
+}
+
 /// Runs `tug skill`.
 pub(crate) fn run(args: &SkillArgs, context: &mut Context) -> Result<Exit, Error> {
     if !args.install && !args.uninstall {

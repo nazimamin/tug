@@ -265,7 +265,8 @@ fn main() -> ExitCode {
                 .await
             }
             Command::Tui(args) => run_tui(args).await,
-            command @ (Command::Dashboard(_)
+            command @ (Command::Setup(_)
+            | Command::Dashboard(_)
             | Command::Mcp(_)
             | Command::Claude(_)
             | Command::Codex(_)

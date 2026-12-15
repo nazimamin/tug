@@ -156,7 +156,9 @@ pub(crate) fn render_with(
     let mut lines = head(server, list, extras, now);
     lines.push(Line::new());
     if list.accounts.is_empty() {
-        lines.push(Line::of("No accounts. Add one with: tug login"));
+        lines.push(Line::of(
+            "No accounts. Run tug setup (or tug login) to add one.",
+        ));
         return lines;
     }
     // By priority, lowest first, and the pool's order between equals: the sort

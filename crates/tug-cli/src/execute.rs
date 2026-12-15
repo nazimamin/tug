@@ -19,7 +19,7 @@ use crate::out::Line;
 use crate::{
     accounts, advice, alias, api, callback, completions, config_cmd, dashboard, distribute, doctor,
     drain, env as shell, events, hold_model, hook, import, login, mcp, pin, probe, quota, reload,
-    reserve, resets, rules_cmd, run, service, sessions, skill, status, statusline, switch,
+    reserve, resets, rules_cmd, run, service, sessions, setup, skill, status, statusline, switch,
     threshold, usage, version, warmup, why,
 };
 
@@ -41,6 +41,8 @@ pub struct Context {
     output_is_terminal: bool,
     input: Box<dyn BufRead + Send>,
     input_is_terminal: bool,
+    /// True only when constructed from real process TTY stdin and stderr.
+    live_tty: bool,
     now: fn() -> SystemTime,
     color: bool,
     /// A prompt was written and its line is not ended yet.
@@ -55,14 +57,18 @@ impl Context {
     /// empty path so spawned child processes inherit the parent directory.
     #[must_use]
     pub fn from_process() -> Context {
-        Context::new(
+        let stdin_tty = io::stdin().is_terminal();
+        let stderr_tty = io::stderr().is_terminal();
+        let mut ctx = Context::new(
             env::vars_os(),
             env::current_dir().unwrap_or_default(),
             io::stderr(),
         )
-        .with_messages_terminal(io::stderr().is_terminal())
+        .with_messages_terminal(stderr_tty)
         .with_output(io::stdout(), io::stdout().is_terminal())
-        .with_input(BufReader::new(io::stdin()), io::stdin().is_terminal())
+        .with_input(BufReader::new(io::stdin()), stdin_tty);
+        ctx.live_tty = stdin_tty && stderr_tty;
+        ctx
     }
 
     /// Creates an isolated [`Context`] with explicit environment variables,
@@ -93,6 +99,7 @@ impl Context {
             output_is_terminal: false,
             input: Box::new(io::empty()),
             input_is_terminal: false,
+            live_tty: false,
             now: SystemTime::now,
             color: false,
             prompt_open: false,
@@ -184,6 +191,12 @@ impl Context {
         self.messages_is_terminal
     }
 
+    /// Whether this context is attached to real process TTY stdin and stderr
+    /// (always `false` for synthetic test contexts built with [`Context::new`]).
+    pub(crate) fn is_live_tty(&self) -> bool {
+        self.live_tty
+    }
+
     /// Reads one line from the context's input without consuming the reader,
     /// returning `Ok(None)` at EOF.
     pub(crate) fn read_input_line(&mut self) -> io::Result<Option<String>> {
@@ -194,6 +207,19 @@ impl Context {
         } else {
             self.answered();
             Ok(Some(line))
+        }
+    }
+
+    /// Reads raw bytes up to `\n` without consuming the reader, returning
+    /// `Ok(None)` at EOF.
+    pub(crate) fn read_input_bytes_line(&mut self) -> io::Result<Option<Vec<u8>>> {
+        let mut raw = Vec::new();
+        let read = self.input.read_until(b'\n', &mut raw)?;
+        if read == 0 {
+            Ok(None)
+        } else {
+            self.answered();
+            Ok(Some(raw))
         }
     }
 
@@ -373,6 +399,7 @@ type Work<'a> = Pin<Box<dyn Future<Output = Result<Exit, Error>> + 'a>>;
 /// work is chosen first and awaited once.
 async fn dispatch(command: Command, context: &mut Context) -> Result<Exit, Error> {
     let work: Work<'_> = match &command {
+        Command::Setup(args) => Box::pin(setup::run(args, context)),
         Command::Serve(_) => return Err(Error::Serve),
         Command::Tui(_) => return Err(Error::Tui),
         Command::Dashboard(args) => Box::pin(dashboard::run(args, context)),

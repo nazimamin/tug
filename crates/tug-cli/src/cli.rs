@@ -42,6 +42,8 @@ impl Cli {
 /// Top-level subcommands accepted by `tug`.
 #[derive(Debug, Clone, PartialEq, Eq, Subcommand)]
 pub enum Command {
+    /// Run interactive first-time setup for accounts, service, and integrations.
+    Setup(SetupArgs),
     /// Run the proxy and the control API in this terminal.
     Serve(ServeArgs),
     /// Attach the interactive terminal dashboard to the running server.
@@ -135,6 +137,17 @@ pub enum Command {
     Skill(SkillArgs),
     /// Print tug's version.
     Version,
+}
+
+/// The arguments of `tug setup`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Args)]
+pub struct SetupArgs {
+    /// Print sign-in links without opening the browser automatically
+    #[arg(long)]
+    pub(crate) no_browser: bool,
+    /// Use copy/paste OAuth sign-in without a local callback server
+    #[arg(long)]
+    pub(crate) token: bool,
 }
 
 /// The arguments of `tug serve`.

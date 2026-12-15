@@ -19,6 +19,7 @@ tug-protocol = { path = "../tug-protocol" }
 tug-providers = { path = "../tug-providers" }
 clap.workspace = true
 clap_complete.workspace = true
+crossterm.workspace = true
 nix = { workspace = true, features = ["term", "user"] }
 serde.workspace = true
 serde_json.workspace = true

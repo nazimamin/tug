@@ -1998,6 +1998,7 @@ dependencies = [
  "bytes",
  "clap",
  "clap_complete",
+ "crossterm",
  "http-body-util",
  "hyper",
  "hyper-util",

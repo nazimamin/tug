@@ -64,7 +64,9 @@ pub(crate) async fn run(args: &SwitchArgs, context: &mut Context) -> Result<Exit
 /// and how to switch.
 fn listing(accounts: &[Account]) -> Vec<Line> {
     if accounts.is_empty() {
-        return vec![Line::of("No accounts. Add one with: tug login")];
+        return vec![Line::of(
+            "No accounts. Run tug setup (or tug login) to add one.",
+        )];
     }
     let mut lines: Vec<Line> = accounts
         .iter()

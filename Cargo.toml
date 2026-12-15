@@ -45,7 +45,7 @@ tikv-jemalloc-ctl = { version = "0.7.0", default-features = false }
 socket2 = { version = "0.6.5", default-features = false }
 # Derives schemas/config.schema.json directly from tug-config structs.
 schemars = { version = "1.2.3", default-features = false, features = ["derive"] }
-# Terminal dashboard rendering, raw-mode input, and display width calculation (tug-tui only).
+# Terminal dashboard rendering, raw-mode input, and display width calculation (tug-tui and tug-cli).
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm_0_29", "std"] }
 crossterm = { version = "0.29.0", default-features = false, features = ["events", "bracketed-paste"] }
 unicode-width = "0.2.3"

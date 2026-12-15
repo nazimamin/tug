@@ -43,6 +43,8 @@ mod resets_and_advice;
 mod rules;
 #[path = "commands/settings.rs"]
 mod settings;
+#[path = "commands/setup.rs"]
+mod setup;
 #[path = "support/snapshot.rs"]
 mod snapshot;
 #[path = "commands/status.rs"]

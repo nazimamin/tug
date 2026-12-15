@@ -32,14 +32,13 @@ cargo install --locked --git https://github.com/nazimamin/tug --tag v0.1.0 tug
 
 You also need Claude Code (`claude`) or Codex CLI (`codex`) on your `PATH`.
 
-Every setting has a default, so a config file is optional. To override defaults, create `~/.config/tug/config.toml`:
+Run the interactive setup wizard to start the background service, sign in or import your accounts, and install shell aliases, hooks, and the `/switch` skill:
 
-```toml
-[pool]
-switch_threshold = 0.95
+```sh
+tug setup
 ```
 
-Start the server in its own terminal (or install a user service with `tug service install`), sign in your accounts, and launch Claude Code or Codex through the pool:
+Or run the steps manually (a config file is optional because every setting has a default; create `~/.config/tug/config.toml` only to override defaults):
 
 ```sh
 tug serve

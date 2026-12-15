@@ -6,7 +6,9 @@
 //!
 //! # Command surface
 //!
-//! - **Launching and shell integration**: `tug claude` and `tug codex` register
+//! - **Launching and shell integration**: `tug setup` runs an interactive
+//!   onboarding wizard for accounts, background services, and client
+//!   integrations. `tug claude` and `tug codex` register
 //!   a launch with the running server, point the child process at the proxy,
 //!   forward signals, and exit with the child's status. `tug env`, `tug alias`,
 //!   `tug hook`, `tug skill`, `tug statusline`, `tug service`, and
@@ -96,6 +98,7 @@ mod service;
 mod session_ref;
 mod sessions;
 mod settings;
+mod setup;
 mod skill;
 mod status;
 mod statusline;
@@ -111,7 +114,7 @@ pub use cli::{
     ConfigArgs, DashboardArgs, DistributeArgs, DoctorArgs, DrainArgs, EnvArgs, EventsArgs,
     HoldModelArgs, HookArgs, ImportArgs, LoginArgs, McpArgs, McpScope, PinArgs, ProbeArgs,
     QuotaArgs, ReloadArgs, ReserveArgs, ResetsArgs, RulesArgs, RunArgs, ServeArgs, ServiceArgs,
-    SessionsArgs, SkillArgs, StatusArgs, SwitchArgs, ThresholdArgs, TuiArgs, UnpinArgs,
+    SessionsArgs, SetupArgs, SkillArgs, StatusArgs, SwitchArgs, ThresholdArgs, TuiArgs, UnpinArgs,
     UnreserveArgs, UsageArgs, WarmupArgs, WhyArgs,
 };
 pub use execute::{Context, execute, execute_in};

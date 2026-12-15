@@ -264,6 +264,12 @@ fn uninstall(rc_path: &Path, shell: AliasShellArg, context: &mut Context) -> Res
     Ok(())
 }
 
+/// Returns `true` when `rc_path` already contains a Tug alias block.
+pub(crate) fn is_installed(rc_path: &Path) -> bool {
+    fs::read_to_string(rc_path)
+        .is_ok_and(|text| text.contains(MARKER_START) && text.contains(MARKER_END))
+}
+
 /// Removes any `# tug alias` ... `# end tug alias` block cleanly.
 #[must_use]
 pub(crate) fn strip_marker_block(text: &str) -> String {

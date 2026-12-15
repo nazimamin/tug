@@ -11,7 +11,7 @@ use tug_protocol::{ErrorCode, Problem, SocketPathTooLong, Text};
 use crate::out::Line;
 use crate::{
     accounts, alias, callback, dashboard, distribute, env, hook, import, login, probe, rules_cmd,
-    run, service, session_ref, skill, threshold, warmup,
+    run, service, session_ref, setup, skill, threshold, warmup,
 };
 
 /// Exit status returned by `tug` CLI commands.
@@ -187,6 +187,8 @@ pub(crate) enum Error {
     Callback(callback::Failure),
     /// `tug dashboard` failed.
     Dashboard(dashboard::Failure),
+    /// `tug setup` failed or was cancelled.
+    Setup(setup::Failure),
 }
 
 impl From<ClientError> for Error {
@@ -219,6 +221,7 @@ impl Error {
             Error::Rule(failure) => failure.exit(),
             Error::Callback(failure) => failure.exit(),
             Error::Dashboard(failure) => failure.exit(),
+            Error::Setup(failure) => failure.exit(),
             Error::Serve
             | Error::Tui
             | Error::NoStateDir(_)
@@ -279,6 +282,7 @@ impl Error {
             Error::Rule(failure) => failure.lines(),
             Error::Callback(failure) => failure.lines(),
             Error::Dashboard(failure) => failure.lines(),
+            Error::Setup(failure) => failure.lines(),
         }
     }
 }
@@ -476,7 +480,9 @@ fn no_account(query: &Text, known: &[Text]) -> Vec<Line> {
             .word("\"."),
     ];
     if known.is_empty() {
-        lines.push(Line::of("There are no accounts. Add one with: tug login"));
+        lines.push(Line::of(
+            "There are no accounts. Run tug setup (or tug login) to add one.",
+        ));
         return lines;
     }
     lines.push(Line::of("Known accounts:"));

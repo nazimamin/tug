@@ -87,6 +87,32 @@ struct Target {
     want_statusline: bool,
 }
 
+/// Returns `(claude_installed, codex_installed)` for Tug's `Stop` hook without
+/// modifying any files.
+pub(crate) fn installed_status(context: &Context) -> (bool, bool) {
+    let claude = fs_edit::claude_config_dir(context)
+        .map(|dir| dir.join("settings.json"))
+        .is_some_and(|path| has_tug_stop_in_file(&path));
+    let codex = fs_edit::codex_config_dir(context)
+        .map(|dir| dir.join("hooks.json"))
+        .is_some_and(|path| has_tug_stop_in_file(&path));
+    (claude, codex)
+}
+
+fn has_tug_stop_in_file(path: &Path) -> bool {
+    if !path.exists() {
+        return false;
+    }
+    let Ok(root) = read_object_or_empty(path) else {
+        return false;
+    };
+    root.get("hooks")
+        .and_then(Value::as_object)
+        .and_then(|hooks| hooks.get("Stop"))
+        .and_then(Value::as_array)
+        .is_some_and(|stop| stop.iter().any(group_has_tug_stop_hook))
+}
+
 /// Runs `tug hook install`.
 pub(crate) fn install(
     scope: &HookScopeArgs,

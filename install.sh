@@ -120,6 +120,8 @@ main() {
             printf '\nAdd %s to your PATH:\n  export PATH="%s:$PATH"\n' "${INSTALL_DIR}" "${INSTALL_DIR}" >&2
             ;;
     esac
+
+    printf "\nRun 'tug setup' to connect your accounts and configure your shell.\n" >&2
 }
 
 main "$@"

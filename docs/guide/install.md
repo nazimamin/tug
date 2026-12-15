@@ -34,6 +34,18 @@ $ tug --version
 
 `cargo install` builds the program in release mode and puts `tug` in `~/.cargo/bin`, which rustup adds to your `PATH`. The second command prints `tug` and its version.
 
+## Interactive setup
+
+After installing `tug`, run the interactive setup wizard:
+
+```console
+$ tug setup
+```
+
+`tug setup` scans for installed `claude` and `codex` CLIs, offers to install the background login service (`launchd` on macOS or `systemd --user` on Linux) or keep manual mode, imports or signs in your accounts, installs shell aliases, hooks, status bar, and the `/switch` skill, configures multi-account session distribution, and runs `tug doctor` at the end. Pass `tug setup --token` or `tug setup --no-browser` when running over SSH or without a local browser. You can re-run `tug setup` at any time to add more accounts or change integrations without overwriting existing settings.
+
+The sections below cover the same steps individually if you prefer manual or scripted configuration.
+
 ## Where Tug keeps its files
 
 | What | Where |
@@ -88,7 +100,7 @@ On its first start, the server creates the state folder and a local certificate 
 $ tug status
 ```
 
-With no account yet, the screen ends with `No accounts. Add one with: tug login`.
+With no account yet, the screen ends with `No accounts. Run tug setup (or tug login) to add one.`.
 
 ## Sign in one account
 
