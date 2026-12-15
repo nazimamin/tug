@@ -2,6 +2,12 @@
 
 Notable user-facing changes, newest first.
 
+## 0.2.0, 2026-12-15
+
+- Interactive onboarding wizard (`tug setup`): detects installed `claude` and `codex` CLIs, offers login service installation (`launchd` / `systemd --user`) or manual mode, imports or signs in accounts, installs shell aliases, hooks, status bar, and the `/switch` skill, configures multi-account session distribution, and runs `tug doctor`.
+- Added `--no-session-persistence` to Claude keep-warm runs so periodic warm-ups do not save `"hi"` `.jsonl` session files under `~/.claude/projects/`.
+- Added `install.sh` and Homebrew tap installation (`brew install nazimamin/tap/tug`).
+
 ## 0.1.0, 2026-12-09
 
 Initial release of Tug, a local Rust proxy for pooling Claude and Codex accounts across coding-agent sessions.

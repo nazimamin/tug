@@ -1937,7 +1937,7 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
 name = "tug"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "http",
@@ -1968,7 +1968,7 @@ dependencies = [
 
 [[package]]
 name = "tug-api"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "http-body-util",
@@ -1993,7 +1993,7 @@ dependencies = [
 
 [[package]]
 name = "tug-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytes",
  "clap",
@@ -2016,7 +2016,7 @@ dependencies = [
 
 [[package]]
 name = "tug-client"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytes",
  "http-body-util",
@@ -2032,7 +2032,7 @@ dependencies = [
 
 [[package]]
 name = "tug-config"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "http",
  "jiff",
@@ -2046,7 +2046,7 @@ dependencies = [
 
 [[package]]
 name = "tug-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64",
  "bytes",
@@ -2073,11 +2073,11 @@ dependencies = [
 
 [[package]]
 name = "tug-domain"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "tug-protocol"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2086,7 +2086,7 @@ dependencies = [
 
 [[package]]
 name = "tug-providers"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytes",
  "flate2",
@@ -2101,7 +2101,7 @@ dependencies = [
 
 [[package]]
 name = "tug-proxy"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64",
  "bytes",
@@ -2130,7 +2130,7 @@ dependencies = [
 
 [[package]]
 name = "tug-store"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rusqlite",
  "serde",
@@ -2142,7 +2142,7 @@ dependencies = [
 
 [[package]]
 name = "tug-testkit"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "futures-util",
  "http",
@@ -2162,7 +2162,7 @@ dependencies = [
 
 [[package]]
 name = "tug-tests"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "futures-util",
  "http",
@@ -2188,7 +2188,7 @@ dependencies = [
 
 [[package]]
 name = "tug-tui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "crossterm",
  "ratatui",
@@ -2454,7 +2454,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde_json",
 ]

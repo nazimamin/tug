@@ -27,7 +27,7 @@ curl -fsSL https://raw.githubusercontent.com/nazimamin/tug/main/install.sh | sh
 You can also download a tarball directly from [GitHub Releases](https://github.com/nazimamin/tug/releases), or build from source (requires Rust via [rustup](https://rustup.rs) and a C compiler for jemalloc):
 
 ```sh
-cargo install --locked --git https://github.com/nazimamin/tug --tag v0.1.0 tug
+cargo install --locked --git https://github.com/nazimamin/tug --tag v0.2.0 tug
 ```
 
 You also need Claude Code (`claude`) or Codex CLI (`codex`) on your `PATH`.

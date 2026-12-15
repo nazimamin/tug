@@ -19,13 +19,13 @@ Install a prebuilt binary for macOS (Apple silicon) or Linux (`x86_64` and `arm6
 brew install nazimamin/tap/tug
 ```
 
-Or run the shell installer, which detects your platform, verifies `SHA256SUMS.txt`, and installs `tug` into `~/.local/bin` (override with `TUG_INSTALL_DIR` or pin a release with `TUG_VERSION=v0.1.0`):
+Or run the shell installer, which detects your platform, verifies `SHA256SUMS.txt`, and installs `tug` into `~/.local/bin` (override with `TUG_INSTALL_DIR` or pin a release with `TUG_VERSION=v0.2.0`):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/nazimamin/tug/main/install.sh | sh
 ```
 
-You can also download the release tarball and `SHA256SUMS.txt` directly from [GitHub Releases](https://github.com/nazimamin/tug/releases), or build from source (`cargo install --locked --git https://github.com/nazimamin/tug --tag v0.1.0 tug`). From a local clone of the repository:
+You can also download the release tarball and `SHA256SUMS.txt` directly from [GitHub Releases](https://github.com/nazimamin/tug/releases), or build from source (`cargo install --locked --git https://github.com/nazimamin/tug --tag v0.2.0 tug`). From a local clone of the repository:
 
 ```console
 $ cargo install --path crates/tug
