@@ -471,7 +471,8 @@ async fn a_threshold_set_with_the_server_down_is_in_force_at_the_next_start() {
         &[(1, "a", json!({})), (2, "b", json!({}))],
         pool,
     )
-    .await;
+    .await
+    .without_startup_probe();
     let weekly = Quota {
         weekly: usage(0.92, now() + 3 * DAY),
         ..Quota::default()
